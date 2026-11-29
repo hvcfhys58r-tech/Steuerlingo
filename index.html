@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SteuerLingo">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131f24" media="(prefers-color-scheme: dark)">
+<title>SteuerLingo</title>
+<script id="theme-init">try{var t=localStorage.getItem('steuerlingo_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f7;--card:#fff;--card2:#fafafa;--tx:#3c3c3c;--mut:#777;--bd:#e5e5e5;--okbg:#d7ffb8;--oktx:#46a302;--okfb:#2b6600;--errbg:#ffdfe0;--errtx2:#ea2b2b;--errfb:#a80000;--b1bg:#e1f1fb;--b1tx:#1c7fb8;--b2bg:#ffecd0;--b2tx:#c76a00}
+@media (prefers-color-scheme: dark){:root:not([data-theme]){--bg:#131f24;--card:#1f2f37;--card2:#192830;--tx:#e8eef1;--mut:#9fb0b8;--bd:#37464f;--okbg:#1d3a12;--oktx:#9be564;--okfb:#c2f59a;--errbg:#3d1a1d;--errtx2:#ff9b9b;--errfb:#ffc0c0;--b1bg:#12394f;--b1tx:#6ac4f5;--b2bg:#4a3210;--b2tx:#ffb347}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#131f24;--card:#1f2f37;--card2:#192830;--tx:#e8eef1;--mut:#9fb0b8;--bd:#37464f;--okbg:#1d3a12;--oktx:#9be564;--okfb:#c2f59a;--errbg:#3d1a1d;--errtx2:#ff9b9b;--errfb:#ffc0c0;--b1bg:#12394f;--b1tx:#6ac4f5;--b2bg:#4a3210;--b2tx:#ffb347}
+:root[data-theme="light"]{color-scheme:light;--bg:#f7f7f7;--card:#fff;--card2:#fafafa;--tx:#3c3c3c;--mut:#777;--bd:#e5e5e5;--okbg:#d7ffb8;--oktx:#46a302;--okfb:#2b6600;--errbg:#ffdfe0;--errtx2:#ea2b2b;--errfb:#a80000;--b1bg:#e1f1fb;--b1tx:#1c7fb8;--b2bg:#ffecd0;--b2tx:#c76a00}
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--tx); padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+header {
+    background: var(--card); padding: 12px 18px 10px; border-bottom: 2px solid var(--bd);
+    position: sticky; top: 0; z-index: 10;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+}
+.top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.logo { font-weight: 800; font-size: 20px; color: #58cc02; letter-spacing: -0.5px; }
+.stats { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+.xp { color: #ff9600; }
+.hearts { color: #ff4b4b; }
+.progress-wrap { background: var(--bd); height: 14px; border-radius: 10px; overflow: hidden; }
+.progress-fill { background: #58cc02; height: 100%; width: 0%; transition: width 0.3s; border-radius: 10px; }
+.container { max-width: 520px; margin: 0 auto; padding: 18px; }
+.card {
+    background: var(--card); border: 2px solid var(--bd); border-bottom-width: 4px;
+    border-radius: 16px; padding: 18px; margin-bottom: 14px;
+}
+.lesson-card { display: flex; justify-content: space-between; align-items: center; }
+.lesson-main { flex: 1; cursor: pointer; }
+.lesson-card:active { transform: translateY(2px); }
+.lesson-title { font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+.lesson-meta { font-size: 13px; color: var(--mut); }
+.btn {
+    width: 100%; padding: 16px; border: none; border-radius: 14px; font-size: 16px;
+    font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.btn-green { background: #58cc02; color: #fff; border-bottom: 4px solid #46a302; }
+.btn-green:active { border-bottom-width: 0; transform: translateY(4px); }
+.btn-gray { background: var(--bd); color: var(--mut); margin-top: 10px; }
+.option-btn {
+    width: 100%; text-align: left; background: var(--card); border: 2px solid var(--bd);
+    border-bottom-width: 4px; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+    font-size: 16px; font-weight: 600; cursor: pointer; color: var(--tx);
+}
+.option-btn.correct { background: var(--okbg); border-color: #58cc02; color: var(--oktx); }
+.option-btn.wrong { background: var(--errbg); border-color: #ff4b4b; color: var(--errtx2); }
+.feedback { padding: 14px; border-radius: 12px; margin: 14px 0; font-size: 15px; line-height: 1.4; display: none; }
+.feedback.ok { background: var(--okbg); color: var(--okfb); display: block; }
+.feedback.err { background: var(--errbg); color: var(--errfb); display: block; }
+input, textarea {
+    width: 100%; padding: 12px; border: 2px solid var(--bd); border-radius: 12px;
+    font-size: 16px; margin-top: 6px; margin-bottom: 14px; color: var(--tx); background: var(--card);
+}
+textarea { font-family: ui-monospace, Menlo, Consolas, monospace; }
+label { font-weight: 700; font-size: 14px; }
+.hidden { display: none; }
+.del-btn { background: none; border: none; color: var(--mut); font-size: 20px; cursor: pointer; padding: 6px 10px; }
+.error-text { color: var(--errfb); font-size: 14px; margin-bottom: 12px; display: none; }
+.result { text-align: center; padding: 10px 0; }
+.result .big { font-size: 52px; }
+.result h2 { margin: 8px 0; }
+.cat{margin:22px 0 10px;font-size:17px}
+#num-in{margin-bottom:10px}
+.lvrow{display:flex;gap:8px;margin-top:12px}
+.lv{flex:1;padding:10px 4px;border:2px solid var(--bd);border-bottom-width:4px;border-radius:12px;background: var(--card);font-weight:700;font-size:13px;cursor:pointer;color:var(--tx)}
+.lv:active{transform:translateY(2px)}
+.rev{border-color:#1cb0f6;cursor:pointer}
+.rev .lesson-title{color:#1cb0f6}
+.rev.off{opacity:.6;cursor:default}
+html{-webkit-text-size-adjust:100%}
+button,input,textarea{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none}
+.pbar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:-4px 0 12px}
+.pbar i{display:block;height:100%;background:#58cc02;border-radius:6px}
+.card.lvcard:active{transform:none}
+.kathead{display:flex;align-items:center;background: var(--card);border:2px solid var(--bd);border-bottom-width:4px;border-radius:16px;padding:14px 16px;margin:16px 0 10px;cursor:pointer}
+.kathead:active{transform:translateY(2px)}
+.kathead .kt{flex:1}
+.kathead .kn{font-weight:800;font-size:19px}
+.kathead .ks{font-size:13px;color:var(--mut);margin-top:3px}
+.pair{border:2px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--card2)}
+.pair textarea,#card-in{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;margin-bottom:8px}
+select{width:100%;padding:12px;border:2px solid var(--bd);border-radius:12px;font-size:16px;margin:6px 0 14px;background: var(--card);color:var(--tx);-webkit-appearance:none;appearance:none}
+details{margin-top:16px}summary{font-weight:700;font-size:14px;color:var(--mut);cursor:pointer}
+.metarow{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.metarow .lesson-meta{margin:0}
+.datebtn{background:none;border:2px solid var(--bd);border-radius:10px;padding:2px 8px;font-size:14px;cursor:pointer;opacity:.7}
+.badge{border:none;border-radius:10px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;background:var(--b1bg);color:var(--b1tx)}
+.badge.warn{background:var(--b2bg);color:var(--b2tx)}
+.datepanel{background: var(--card);border:2px solid var(--bd);border-radius:14px;padding:12px;margin:-6px 0 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.datepanel input{flex:1;min-width:150px;margin:0}
+.datepanel .dpb{padding:10px 14px;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;background:var(--bd);color:var(--mut)}
+.datepanel .dpb.go{background:#58cc02;color:#fff}
+.kn .datebtn,.kn .badge{margin-left:10px;vertical-align:middle}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:2px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabbar.hidden{display:none}
+.tab{flex:1;background:none;border:none;padding:8px 0 7px;color:var(--mut);font-weight:700;font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tab .ti{font-size:22px;line-height:1}
+.tab.active{color:#58cc02}
+.an-big{font-size:34px;font-weight:800;line-height:1.1}
+.an-rank{font-size:18px;font-weight:700;margin:4px 0 8px}
+.abar{position:relative;height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0}
+.abar i{position:absolute;left:0;top:0;height:100%;background:#58cc02;border-radius:6px}
+.abar i.lt{opacity:.35}
+.an-gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:800;font-size:17px;margin-bottom:4px}
+.an-gh span:last-child{font-size:13px;color:var(--mut);font-weight:600}
+.an-row{margin-top:14px}
+.an-row .top{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:14px}
+.an-row .top span:last-child{color:var(--mut);white-space:nowrap;font-weight:600}
+.resetbtn{width:100%;margin-top:6px;padding:14px;border-radius:14px;border:2px solid var(--errtx2);background:none;color:var(--errtx2);font-weight:700;font-size:15px;cursor:pointer}
+.themebtn{background:var(--bd);border:none;border-radius:10px;width:32px;height:32px;padding:0;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+#question-text{white-space:pre-line}
+.option-btn.sel{border-color:#1cb0f6;background:var(--b1bg)}
+.lv.on{border-color:#58cc02;background:var(--okbg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.chip{padding:6px 10px;border:2px solid var(--bd);border-bottom-width:3px;border-radius:12px;background:var(--card);color:var(--tx);font-weight:700;font-size:13px;cursor:pointer}
+.exres{padding:12px 14px}.exres summary{font-weight:700;font-size:14px;cursor:pointer}.exres p{margin:8px 0 0;font-size:14px;line-height:1.4}
+.exhead{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;color:var(--mut);margin-bottom:8px}
+input[type=checkbox]{width:18px;height:18px;padding:0;margin:0;-webkit-appearance:checkbox;appearance:auto;accent-color:#58cc02;flex:none}
+.exrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--bd);font-size:14px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="top-row">
+        <div class="logo">🦉 SteuerLingo</div>
+        <div class="stats">
+            <span class="xp">⚡ <span id="xp-val">0</span> XP</span>
+            <span class="hearts" id="hearts-val">❤️❤️❤️</span>
+            <button class="themebtn" id="theme-btn" onclick="toggleTheme()" aria-label="Darstellung wechseln">🌙</button>
+        </div>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+</header>
+
+<div class="container">
+
+    <!-- STARTANSICHT -->
+    <div id="home-view">
+        <h2 style="margin-top:0;">Deine Lektionen</h2>
+        <div id="lessons-list"></div>
+        <button class="btn btn-green" onclick="openAddView()">+ Neue Lektion hinzufügen</button>
+    </div>
+
+    <!-- QUIZ-ANSICHT -->
+    <div id="quiz-view" class="hidden">
+        <div class="card">
+            <div style="font-size:13px; color:#58cc02; font-weight:700; margin-bottom:6px;" id="quiz-lesson-title"></div>
+            <div style="font-size:19px; font-weight:700; margin-bottom:18px; line-height:1.35;" id="question-text"></div>
+            <div id="options-box"></div>
+            <div id="feedback-box" class="feedback"></div>
+            <button id="next-btn" class="btn btn-green hidden" onclick="nextQuestion()">Weiter</button>
+        </div>
+        <button class="btn btn-gray" onclick="goBack()">Abbrechen</button>
+    </div>
+
+    <!-- ERGEBNIS-ANSICHT -->
+    <div id="result-view" class="hidden">
+        <div class="card result">
+            <div class="big" id="result-emoji"></div>
+            <h2 id="result-title"></h2>
+            <p id="result-text" style="color:#777; margin-bottom:18px;"></p>
+            <button class="btn btn-green" onclick="goBack()">Weiter</button>
+        </div>
+    </div>
+
+    <!-- UEBEN -->
+    <div id="ueben-view" class="hidden"><div id="ueben-body"></div></div>
+
+    <!-- PROBEKLAUSUR -->
+    <div id="exam-setup" class="hidden"><div class="card">
+        <h2 id="exam-title" style="margin-top:0;"></h2>
+        <p class="lesson-meta" id="exam-info"></p>
+        <label>Anzahl der Fragen</label>
+        <div id="exam-nbox" class="lvrow" style="margin:6px 0 14px"></div>
+        <div id="exam-topics"></div>
+        <div id="exam-sum" style="font-size:14px;font-weight:700;margin:10px 0 2px"></div>
+        <div class="error-text" id="exam-warn"></div>
+        <label for="exam-t" style="display:block;margin-top:12px">Zeit</label>
+        <select id="exam-t"><option value="0">Ohne Uhr</option><option value="30">30 Minuten</option><option value="45">45 Minuten</option><option value="60">60 Minuten</option></select>
+        <button class="btn btn-green" onclick="startExam()">Probeklausur starten</button>
+        <button class="btn btn-gray" onclick="goBack()">Zurück</button>
+    </div></div>
+    <div id="exam-view" class="hidden">
+        <div class="card">
+            <div class="exhead"><span id="exam-count"></span><span id="exam-time"></span></div>
+            <div id="exam-q" style="font-size:19px;font-weight:700;margin-bottom:18px;line-height:1.35;white-space:pre-line"></div>
+            <div id="exam-box"></div>
+            <div class="error-text" id="exam-msg"></div>
+            <button class="btn btn-green" onclick="submitExam(false)">Weiter</button>
+            <button class="btn btn-gray" onclick="submitExam(true)">Überspringen</button>
+        </div>
+        <button class="btn btn-gray" onclick="abortExam()">Abbrechen</button>
+    </div>
+    <div id="exam-result" class="hidden"><div id="exam-res-body"></div></div>
+
+    <!-- UEBEN NACH PARAGRAF -->
+    <div id="para-view" class="hidden">
+        <div class="card">
+            <h2 id="para-title" style="margin-top:0;"></h2>
+            <input type="text" id="para-q" placeholder="z. B. § 11 oder § 3 Abs. 9" oninput="paraSearch()" autocapitalize="none" autocomplete="off">
+            <div class="lesson-meta">Oder tippe einen Paragrafen an:</div>
+            <div id="para-chips" class="chips"></div>
+            <div id="para-res"></div>
+        </div>
+        <button class="btn btn-gray" onclick="goBack()">Zurück</button>
+    </div>
+
+    <!-- ANALYSE -->
+    <div id="analyse-view" class="hidden"><div id="analyse-body"></div></div>
+
+    <!-- NEUE LEKTION HINZUFÜGEN -->
+    <div id="add-view" class="hidden">
+        <div class="card">
+            <h2 style="margin-top:0;">Neue Lektion</h2>
+            <label for="new-title">Name der Lektion</label>
+            <input type="text" id="new-title" placeholder="z. B. § 3 Abs. 9 sonstige Leistung">
+            <label for="new-kat">Gehört zu</label>
+            <select id="new-kat">
+                <option value="Eigene Lektionen">✏️ Eigene Lektionen</option>
+                <option value="UStG">🧾 UStG</option>
+                <option value="EStG">📑 EStG</option>
+                <option value="Politik">🏛️ Politik und Gesellschaft</option>
+                <option value="DV">💻 Datenverarbeitung</option>
+            </select>
+            <div id="pairs"></div>
+            <button class="btn btn-gray" style="margin-top:0;margin-bottom:14px" onclick="addPair()">+ Frage hinzufügen</button>
+            <div class="error-text" id="add-error"></div>
+            <button class="btn btn-green" onclick="saveNewLesson()">Lektion speichern</button>
+            <button class="btn btn-gray" onclick="goHome()">Zurück</button>
+            <details>
+                <summary>Fortgeschritten: Fragen als JSON einfügen</summary>
+                <textarea id="new-json" rows="7" style="margin-top:10px" placeholder='[{"frage":"...","optionen":["A","B","C"],"richtig":0,"erklaerung":"§ ..."}]'></textarea>
+            </details>
+        </div>
+    </div>
+</div>
+
+<nav id="tabbar">
+    <button class="tab active" id="tab-home" onclick="goHome()"><span class="ti">📚</span><span>Lernen</span></button>
+    <button class="tab" id="tab-ue" onclick="openUeben()"><span class="ti">🎯</span><span>Üben</span></button>
+    <button class="tab" id="tab-an" onclick="openAnalyse()"><span class="ti">📊</span><span>Analyse</span></button>
+</nav>
+
+<script>
+const BUILTIN=[
+{"kat":"UStG","title":"1. System der USt und Zahllast (§ 12, § 15, § 16)","questions":[{"frage":"Der Urerzeuger liefert Rohstoffe für 400 € netto an den Hersteller. Der Hersteller verkauft die Ware für 1.000 € netto an den Großhändler (jeweils 19 % USt). Wie hoch ist die Zahllast des Herstellers? (in €)","antwort":114,"erklaerung":"Rechtsgrundlage: § 12 Abs. 1, § 15 Abs. 1 Nr. 1, § 16 Abs. 2 UStG. Ausgangs-USt 190 € minus Vorsteuer 76 € = 114 €.","stufe":1,"ft":"Der Urerzeuger liefert Rohstoffe für {r} € netto an den Hersteller. Der Hersteller verkauft die Ware für {w} € netto an den Großhändler (jeweils 19 % USt). Wie hoch ist die Zahllast des Herstellers? (in €)","et":"Rechtsgrundlage: § 12 Abs. 1, § 15 Abs. 1 Nr. 1, § 16 Abs. 2 UStG. Ausgangs-USt {o} € minus Vorsteuer {vs} € = {a} €.","p":{"v":{"r":[200,800,100],"w":[1000,2000,100]},"d":{"o":"w*19/100","vs":"r*19/100"},"a":"o-vs"}},{"frage":"In einer Kette zahlt der Endverbraucher 1.500 € netto plus 19 % USt. Wie hoch ist die Summe der Zahllasten aller Unternehmer in der Kette? (in €)","antwort":285,"erklaerung":"Rechtsgrundlage: § 12 Abs. 1, § 16 UStG. Allphasen-Netto-Umsatzsteuer: Alle Zahllasten zusammen ergeben die USt auf den Endverbraucherpreis, 1.500 × 0,19 = 285 €. Getragen wird sie vom Endverbraucher.","stufe":1,"ft":"In einer Kette zahlt der Endverbraucher {e} € netto plus 19 % USt. Wie hoch ist die Summe der Zahllasten aller Unternehmer in der Kette? (in €)","et":"Rechtsgrundlage: § 12 Abs. 1, § 16 UStG. Allphasen-Netto-Umsatzsteuer: Alle Zahllasten zusammen ergeben die USt auf den Endverbraucherpreis, {e} × 0,19 = {a} €. Getragen wird sie vom Endverbraucher.","p":{"v":{"e":[1000,4000,100]},"d":{},"a":"e*19/100"}},{"frage":"Der Möbelhersteller M erhält Rechnungen mit 228 € Vorsteuer und verkauft die Anbauwand für 2.100 € netto plus 19 % USt an den Großhändler. Wie hoch ist die Zahllast von M? (in €)","antwort":171,"erklaerung":"Rechtsgrundlage: § 12 Abs. 1, § 15 Abs. 1 Nr. 1, § 16 Abs. 2 UStG. Ausgangs-USt 2.100 × 0,19 = 399 €, minus Vorsteuer 228 € = 171 €.","stufe":2,"ft":"Der Möbelhersteller M erhält Rechnungen mit {vs} € Vorsteuer und verkauft die Anbauwand für {n} € netto plus 19 % USt an den Großhändler. Wie hoch ist die Zahllast von M? (in €)","et":"Rechtsgrundlage: § 12 Abs. 1, § 15 Abs. 1 Nr. 1, § 16 Abs. 2 UStG. Ausgangs-USt {n} × 0,19 = {o} €, minus Vorsteuer {vs} € = {a} €.","p":{"v":{"z":[800,1400,100],"n":[2000,3000,100]},"d":{"vs":"z*19/100","o":"n*19/100"},"a":"o-vs"}},{"frage":"Einzelhändler E kauft eine Anbauwand für 2.400 € netto plus 19 % USt und verkauft sie wegen eines Transportschadens für 2.618 € brutto (19 %). Wie hoch ist die Zahllast von E? (Erstattung als negative Zahl, in €)","antwort":-38,"erklaerung":"Rechtsgrundlage: § 12 Abs. 1, § 15 Abs. 1 Nr. 1, § 16 Abs. 2 UStG. 2.618 ÷ 1,19 = 2.200 € netto, USt 418 €. Vorsteuer 2.400 × 0,19 = 456 €. 418 − 456 = −38 €, also Erstattung.","stufe":3,"ft":"Einzelhändler E kauft eine Anbauwand für {k} € netto plus 19 % USt und verkauft sie wegen eines Transportschadens für {b} € brutto (19 %). Wie hoch ist die Zahllast von E? (Erstattung als negative Zahl, in €)","et":"Rechtsgrundlage: § 12 Abs. 1, § 15 Abs. 1 Nr. 1, § 16 Abs. 2 UStG. {b} ÷ 1,19 = {nv} € netto, USt {u} €. Vorsteuer {vs} €. {u} − {vs} = {a} €, also Erstattung.","p":{"v":{"k":[2400,3000,100],"nv":[1500,2300,100]},"d":{"b":"nv*119/100","u":"nv*19/100","vs":"k*19/100"},"a":"u-vs"}}]},
+{"kat":"UStG","title":"2. Steuerbarkeit: Tatbestand, Leistungsaustausch, Inland (§ 1)","questions":[{"frage":"Welche Merkmale müssen für einen steuerbaren Umsatz nach § 1 Abs. 1 Nr. 1 UStG alle vorliegen?","optionen":["Entgelt, Unternehmer, im Rahmen des Unternehmens, im Inland","Gewinn, Unternehmer, im Rahmen des Unternehmens, im Inland","Entgelt, Privatperson, im Rahmen des Unternehmens, im Ausland"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 1 Abs. 1 Nr. 1 UStG (Entgelt), § 2 UStG (Unternehmer), § 1 Abs. 2 UStG (Inland). Fehlt ein Merkmal, ist der Umsatz nicht steuerbar.","stufe":1},{"frage":"Gehört die Insel Helgoland zum Inland?","optionen":["Ja, Inland (§ 1 Abs. 2 UStG)","Nein, Ausland und Drittlandsgebiet (§ 1 Abs. 2 UStG)","Nein, Ausland und übriges Gemeinschaftsgebiet (§ 1 Abs. 2a UStG)"],"richtig":1,"erklaerung":"Rechtsgrundlage: § 1 Abs. 2 UStG. Helgoland und das Gebiet von Büsingen gehören nicht zum Inland und sind Drittlandsgebiet.","stufe":1},{"frage":"Der Pkw eines Kfz-Meisters wird durch den Unfallgegner beschädigt. Der Meister repariert ihn selbst ohne Auftrag des Gegners, der bar zahlt. Ist das steuerbar?","optionen":["Nein, echter Schadensersatz ohne Leistungsaustausch (§ 1 Abs. 1 Nr. 1 UStG, Abschn. 1.3 UStAE)","Ja, unechter Schadensersatz (§ 1 Abs. 1 Nr. 1 UStG)","Ja, Grundgeschäft (§ 2 Abs. 1 UStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 1 Abs. 1 Nr. 1 UStG, Abschn. 1.3 UStAE. Repariert der Geschädigte ohne Auftrag des Schädigers selbst, fehlt der Leistungsaustausch.","stufe":2}]},
+{"kat":"UStG","title":"3. Unternehmer und Rahmen des Unternehmens (§ 2)","questions":[{"frage":"Der Rentner Hans Habe repariert regelmäßig Fahrräder und lässt sich nur die Materialkosten ersetzen. Ist er Unternehmer?","optionen":["Ja, Gewinnerzielungsabsicht ist nicht nötig (§ 2 Abs. 1 S. 3 UStG)","Nein, ohne Gewinnerzielungsabsicht (§ 2 Abs. 1 UStG)","Nein, weil er Rentner ist (§ 2 Abs. 2 UStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 2 Abs. 1 S. 3 UStG. Er ist selbständig, nachhaltig und erzielt Einnahmen (Kostenersatz). Gewinn ist nicht nötig.","stufe":2},{"frage":"Der Taxifahrer Ritter fährt laut Vertrag auf eigene Rechnung, Frau Freise bestimmt aber Zeit und Ort. Ist er Unternehmer?","optionen":["Ja, er fährt auf eigene Rechnung (§ 2 Abs. 1 UStG)","Nein, er ist weisungsgebunden und eingegliedert (§ 2 Abs. 2 Nr. 1 UStG)","Ja, weil der Vertrag es so sagt (§ 2 Abs. 1 UStG)"],"richtig":1,"erklaerung":"Rechtsgrundlage: § 2 Abs. 2 Nr. 1 UStG. Entscheidend ist das tatsächliche Bild, nicht der Vertrag. Er bleibt unselbständig.","stufe":2},{"frage":"Das Café Hubraum verkauft seinen betrieblich genutzten Lkw für netto 6.500 € (19 %). Wie hoch ist die Umsatzsteuer? (in €)","antwort":1235,"erklaerung":"Rechtsgrundlage: § 2 Abs. 1 UStG (Hilfsgeschäft, Abschn. 2.7 UStAE), § 1 Abs. 1 Nr. 1 UStG, § 12 Abs. 1 UStG. 6.500 × 0,19 = 1.235 €.","stufe":1,"ft":"Das Café Hubraum verkauft seinen betrieblich genutzten Lkw für netto {n} € (19 %). Wie hoch ist die Umsatzsteuer? (in €)","et":"Rechtsgrundlage: § 2 Abs. 1 UStG (Hilfsgeschäft, Abschn. 2.7 UStAE), § 1 Abs. 1 Nr. 1 UStG, § 12 Abs. 1 UStG. {n} × 0,19 = {a} €.","p":{"v":{"n":[3000,9000,100]},"d":{},"a":"n*19/100"}},{"frage":"Die Völker OHG in Berlin beliefert ihre Filialen durch einen Spediteur mit Waren aus dem Hauptbetrieb. Liegt eine steuerbare Lieferung vor?","optionen":["Nein, Innenumsatz: Ein Unternehmer kann nicht an sich selbst liefern (§ 1 Abs. 1 Nr. 1 UStG)","Ja, Versendungslieferung (§ 3 Abs. 6 S. 4 UStG)","Ja, Beförderungslieferung (§ 3 Abs. 6 S. 1 UStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 1 Abs. 1 Nr. 1 UStG, § 2 Abs. 1 S. 2 UStG (ein Unternehmen). Es fehlt ein Abnehmer. Die Leistung des Spediteurs ist eine eigene sonstige Leistung an die OHG.","stufe":3}]},
+{"kat":"UStG","title":"4. Lieferung: Begriff und Gegenstand (§ 3 Abs. 1, 4)","questions":[{"frage":"Der Apotheker Piller verkauft einem Kunden Medikamente gegen Barzahlung. Welche Leistungsart liegt vor?","optionen":["Lieferung (§ 3 Abs. 1 UStG)","Sonstige Leistung, Tun (§ 3 Abs. 9 UStG)","Sonstige Leistung, Dulden (§ 3 Abs. 9 UStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Abs. 1 UStG. Der Kunde bekommt die Verfügungsmacht an einem Gegenstand.","stufe":1},{"frage":"Ein Kunde hat laut Jahresrechnung 112 m³ Wasser verbraucht. Welche Leistungsart liegt vor?","optionen":["Lieferung (§ 3 Abs. 1 UStG)","Sonstige Leistung, Tun (§ 3 Abs. 9 UStG)","Sonstige Leistung, Dulden (§ 3 Abs. 9 UStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Abs. 1 UStG. Wasser ist ein Gegenstand, ebenso Strom, Wärme und Kälte.","stufe":1},{"frage":"Der Optiker Klarsicht fertigt aus eigenen Materialien eine Sonnenbrille an, netto 840 € (Werklieferung, § 3 Abs. 4 UStG). Wie hoch ist die Umsatzsteuer bei 19 %? (in €)","antwort":159.6,"erklaerung":"Rechtsgrundlage: § 3 Abs. 4 UStG (Werklieferung), § 1 Abs. 1 Nr. 1 UStG, § 12 Abs. 1 UStG. 840 × 0,19 = 159,60 €.","stufe":1,"ft":"Der Optiker Klarsicht fertigt aus eigenen Materialien eine Sonnenbrille an, netto {n} € (Werklieferung, § 3 Abs. 4 UStG). Wie hoch ist die Umsatzsteuer bei 19 %? (in €)","et":"Rechtsgrundlage: § 3 Abs. 4 UStG (Werklieferung), § 1 Abs. 1 Nr. 1 UStG, § 12 Abs. 1 UStG. {n} × 0,19 = {a} €.","p":{"v":{"n":[500,3000,100]},"d":{},"a":"n*19/100"}},{"frage":"Der Schneidermeister Nadler fertigt aus eigenen Materialien ein Brautkleid an (Stoff 400 € netto, Arbeit 1.100 € netto). Wie hoch ist die Umsatzsteuer bei 19 %? (in €)","antwort":285,"erklaerung":"Rechtsgrundlage: § 3 Abs. 4 UStG (Werklieferung, eigene Hauptstoffe), § 12 Abs. 1 UStG. Die Leistung ist einheitlich eine Lieferung: (400 + 1.100) × 0,19 = 285 €.","stufe":3,"ft":"Der Schneidermeister Nadler fertigt aus eigenen Materialien ein Brautkleid an (Stoff {s} € netto, Arbeit {h} € netto). Wie hoch ist die Umsatzsteuer bei 19 %? (in €)","et":"Rechtsgrundlage: § 3 Abs. 4 UStG (Werklieferung, eigene Hauptstoffe), § 12 Abs. 1 UStG. Die Leistung ist einheitlich eine Lieferung: ({s} + {h}) × 0,19 = {a} €.","p":{"v":{"s":[200,600,100],"h":[800,1500,100]},"d":{},"a":"(s+h)*19/100"}}]},
+{"kat":"UStG","title":"5. Verfügungsmacht und Lieferweg (§ 3 Abs. 1)","questions":[{"frage":"Die EDV GmbH überlässt dem Privatmann Riedel am 20.06. einen PC probeweise. Am 07.07. schließen sie den Kaufvertrag, Riedel behält den PC. Wann liegt die Lieferung vor, und wie wird die Verfügungsmacht verschafft?","optionen":["07.07., Übergabe kurzer Hand (§ 929 S. 2 BGB)","20.06., Übergabe (§ 929 S. 1 BGB)","30.07., mit der Zahlung des Kaufpreises (§ 3 Abs. 1 UStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Abs. 1 UStG, § 929 S. 2 BGB. Beim Kauf auf Probe wird die Verfügungsmacht erst mit der Billigung verschafft. Riedel hat den PC schon, deshalb genügt die Einigung.","stufe":2},{"frage":"Das Autohaus Roll verkauft am 05.03. einen ausgestellten Pkw und darf ihn leihweise bis zum 15.03. behalten. Wann liegt die Lieferung vor, und wie wird die Verfügungsmacht verschafft?","optionen":["05.03., Besitzkonstitut (§ 930 BGB)","15.03., Übergabe (§ 929 S. 1 BGB)","Keine Lieferung, weil der Pkw im Autohaus bleibt (§ 3 Abs. 1 UStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Abs. 1 UStG, § 930 BGB, § 868 BGB. Das Autohaus besitzt den Pkw für den Käufer auf Grundlage der Leihe. Der Käufer kann wie ein Eigentümer verfügen.","stufe":2},{"frage":"Die Rapp OHG übereignet zur Kreditsicherung zwei Lkw an die Bank, darf sie aber weiter betrieblich nutzen. Liegt eine Lieferung vor?","optionen":["Nein, die Bank erhält keine Verfügungsmacht (§ 3 Abs. 1 UStG)","Ja, durch Besitzkonstitut (§ 930 BGB, § 3 Abs. 1 UStG)","Ja, durch Übergabe (§ 929 S. 1 BGB)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Abs. 1 UStG, Abschn. 1.2 UStAE. Die Bank darf die Lkw weder nutzen noch veräußern. Erst die Verwertung führt zu Umsätzen.","stufe":3},{"frage":"Peter Kampmann kauft beim PC-Händler Förster e.K. einen Drucker. Förster stellt ihn selbst Kampmanns Tochter zu. Wem wird die Verfügungsmacht verschafft, und durch wen?","optionen":["Dem Abnehmer, durch den Unternehmer","Einem Dritten im Auftrag des Abnehmers (Tochter), durch den Unternehmer","Einem Dritten, durch einen vom Unternehmer beauftragten Dritten"],"richtig":1,"erklaerung":"Rechtsgrundlage: § 3 Abs. 1 UStG. Der Händler übergibt selbst, aber an die vom Kunden benannte Person. Lieferer bleibt immer der Unternehmer, bei dem gekauft wurde.","stufe":2},{"frage":"Die Gruber KG übergibt dem Spediteur Blitztrans Schreibtische, die die Möbelshop OHG bestellt hat. Der Spediteur liefert an die OHG aus. Wem wird die Verfügungsmacht verschafft, und durch wen?","optionen":["Dem Abnehmer, durch einen vom Unternehmer beauftragten Dritten (Blitztrans)","Einem Dritten im Auftrag des Abnehmers, durch den Unternehmer","Dem Abnehmer, durch den Unternehmer"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Abs. 1 UStG. Die Spedition handelt im Auftrag der Gruber KG und bringt die Ware zum Kunden.","stufe":2},{"frage":"Die Bender KG kauft eine Kassenanlage für 15.000 € netto: 5.000 € bei Übergabe am 05.04., dazu 4 Raten zu je 2.500 €. Die Bürowelt OHG behält sich das Eigentum bis zur letzten Rate vor. Wie hoch ist die Umsatzsteuer bei 19 %? (in €)","antwort":2850,"erklaerung":"Rechtsgrundlage: § 3 Abs. 1 UStG, § 12 Abs. 1 UStG. Die Lieferung liegt trotz Eigentumsvorbehalt schon am 05.04. vor (Übergabe). Entgelt 5.000 + 4 × 2.500 = 15.000 €, USt 15.000 × 0,19 = 2.850 €.","stufe":3,"ft":"Die Bender KG kauft eine Kassenanlage für {g} € netto: {z} € bei Übergabe am 05.04., dazu 4 Raten zu je {r} €. Die Bürowelt OHG behält sich das Eigentum bis zur letzten Rate vor. Wie hoch ist die Umsatzsteuer bei 19 %? (in €)","et":"Rechtsgrundlage: § 3 Abs. 1 UStG, § 12 Abs. 1 UStG. Die Lieferung liegt trotz Eigentumsvorbehalt schon am 05.04. vor (Übergabe). Entgelt {z} + 4 × {r} = {g} €, USt {g} × 0,19 = {a} €.","p":{"v":{"z":[3000,6000,500],"r":[1000,3000,500]},"d":{"g":"z+4*r"},"a":"g*19/100"}}]},
+{"kat":"UStG","title":"6. Sonstige Leistung (§ 3 Abs. 9)","questions":[{"frage":"Das Autohaus V&W überlässt einem Kunden einen Mietwagen für eine Woche. Welche Leistungsart liegt vor?","optionen":["Lieferung (§ 3 Abs. 1 UStG)","Sonstige Leistung in Form des Duldens (§ 3 Abs. 9 UStG)","Keine Leistung (§ 1 Abs. 1 Nr. 1 UStG)"],"richtig":1,"erklaerung":"Rechtsgrundlage: § 3 Abs. 9 UStG. Sonstige Leistungen sind alle Leistungen, die keine Lieferungen sind. Die Vermietung ist ein Dulden.","stufe":1},{"frage":"Der Steuerberater Wissmann erstellt für einen Mandanten die ESt-Erklärung und übermittelt sie dem Finanzamt. Welche Leistungsart liegt vor?","optionen":["Lieferung (§ 3 Abs. 1 UStG)","Sonstige Leistung, Tun (§ 3 Abs. 9 UStG)","Sonstige Leistung, Unterlassen (§ 3 Abs. 9 UStG)"],"richtig":1,"erklaerung":"Rechtsgrundlage: § 3 Abs. 9 UStG. Beratung und Dienstleistungen sind ein Tun.","stufe":1},{"frage":"Gegen eine Entschädigung von 20.000 € räumt Schmiedemeister Feurig vorzeitig seine gemietete Werkstatt. Welche Leistungsart liegt vor?","optionen":["Sonstige Leistung, Tun (§ 3 Abs. 9 UStG)","Sonstige Leistung, Dulden (§ 3 Abs. 9 UStG)","Sonstige Leistung, Unterlassen (§ 3 Abs. 9 UStG)"],"richtig":2,"erklaerung":"Rechtsgrundlage: § 3 Abs. 9 UStG. Der Verzicht auf Mietrechte ist ein Unterlassen, die Zahlung ist daher Entgelt.","stufe":2},{"frage":"Eine Firma überträgt entgeltlich eine Lizenz. Welche Leistungsart liegt vor?","optionen":["Lieferung (§ 3 Abs. 1 UStG)","Sonstige Leistung, Dulden (§ 3 Abs. 9 UStG)","Keine Leistung (§ 1 Abs. 1 Nr. 1 UStG)"],"richtig":1,"erklaerung":"Rechtsgrundlage: § 3 Abs. 9 UStG, Abschn. 3.1 Abs. 1 S. 6 UStAE. Rechte sind keine Gegenstände, ihre Übertragung ist deshalb eine sonstige Leistung.","stufe":3}]},
+{"kat":"UStG","title":"7. Ort der Lieferung (§ 3 Abs. 6, 7)","questions":[{"frage":"Timo Schrey aus Wiesbaden kauft bei einem Kfz-Händler in Metz (Frankreich) einen Pkw und holt ihn dort selbst ab. Wo liegt der Ort der Lieferung, und ist sie in Deutschland steuerbar?","optionen":["Metz, nicht steuerbar in Deutschland (§ 3 Abs. 6 S. 1 UStG)","Wiesbaden, steuerbar (§ 3 Abs. 7 UStG)","Metz, steuerbar (§ 1 Abs. 1 Nr. 1 UStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Abs. 6 S. 1 UStG. Der Abnehmer holt selbst ab (Beförderung), der Ort ist der Beginn in Metz. Der Ort liegt im Ausland, also nicht steuerbar (§ 1 Abs. 1 Nr. 1 UStG).","stufe":2},{"frage":"Die Zinke GmbH (Siegburg) liefert eine Stanzmaschine für 12.000 € netto an einen Unternehmer in Zürich. Der Frachtführer in Bonn übernimmt sie in Siegburg. Wie hoch ist die geschuldete Umsatzsteuer? (in €)","antwort":0,"erklaerung":"Rechtsgrundlage: § 3 Abs. 6 S. 4 UStG (Ort Siegburg, Versendung), § 1 Abs. 1 Nr. 1 UStG (steuerbar), § 4 Nr. 1a, § 6 UStG (steuerfreie Ausfuhrlieferung). Deshalb 0 €. § 3 Abs. 8 UStG greift nicht, die Ware geht ins Drittland.","stufe":3,"ft":"Die Zinke GmbH (Siegburg) liefert eine Stanzmaschine für {p} € netto an einen Unternehmer in Zürich. Der Frachtführer in Bonn übernimmt sie in Siegburg. Wie hoch ist die geschuldete Umsatzsteuer? (in €)","et":"Rechtsgrundlage: § 3 Abs. 6 S. 4 UStG (Ort Siegburg, Versendung), § 1 Abs. 1 Nr. 1 UStG (steuerbar), § 4 Nr. 1a, § 6 UStG (steuerfreie Ausfuhrlieferung). Deshalb 0 €. § 3 Abs. 8 UStG greift nicht, die Ware geht ins Drittland.","p":{"v":{"p":[8000,20000,500]},"d":{},"a":"0"}},{"frage":"Der Großhändler aus Bordeaux holt Großrechner mit eigenem Lkw in Dresden ab. Wie ist die Lieferung zu beurteilen?","optionen":["Ort Dresden (§ 3 Abs. 6 S. 1 UStG), steuerbar, steuerfrei nach § 4 Nr. 1b, § 6a UStG","Ort Bordeaux (§ 3c Abs. 1 UStG), in Deutschland nicht steuerbar","Ort Dresden (§ 3 Abs. 6 S. 4 UStG), steuerpflichtig"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Abs. 6 S. 1 UStG. Der Abnehmer holt selbst ab, also Beförderung, Ort ist der Beginn in Dresden. Bei einem Unternehmer mit USt-IdNr. als innergemeinschaftliche Lieferung steuerfrei (§ 4 Nr. 1b, § 6a UStG).","stufe":3},{"frage":"Meisner e.K. hat einen Baukran von der Reimann GmbH gemietet und kauft ihn am 15.03. Das Eigentum geht am 15.05. über. Wie wird die Verfügungsmacht verschafft, und wo liegt der Ort?","optionen":["Übergabe kurzer Hand (§ 929 S. 2 BGB), Ort beim Bauunternehmer (§ 3 Abs. 7 S. 1 UStG)","Übergabe (§ 929 S. 1 BGB), Ort in Würzburg (§ 3 Abs. 6 S. 1 UStG)","Besitzkonstitut (§ 930 BGB), Ort in Würzburg (§ 3 Abs. 7 UStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Abs. 1 UStG, § 929 S. 2 BGB, § 3 Abs. 7 S. 1 UStG. Der Kran steht schon beim Käufer, es ist eine ruhende Lieferung. Bis zum 15.05. liegt eine Vermietung vor (§ 3 Abs. 9 UStG).","stufe":3},{"frage":"Notarieller Kaufvertrag über ein Mietwohngrundstück in Fulda am 25.10.01. Nutzen und Lasten gehen am 01.01.02 über, die Grundbucheintragung folgt am 20.03.02. Wann ist die Lieferung ausgeführt?","optionen":["25.10.01 (Kaufvertrag)","01.01.02 (Übergang von Nutzen und Lasten)","20.03.02 (Grundbucheintrag)"],"richtig":1,"erklaerung":"Rechtsgrundlage: § 3 Abs. 1 UStG, § 925 und § 873 BGB. Die Verfügungsmacht geht schon vor der Eintragung über, wenn das wirtschaftliche Eigentum übergeht. Ort: Fulda (§ 3 Abs. 7 S. 1 UStG). Steuerfrei nach § 4 Nr. 9a UStG.","stufe":3}]},
+{"kat":"UStG","title":"8. Einfuhr und Lieferort (§ 3 Abs. 8)","questions":[{"frage":"Der Schweizer Unternehmer S liefert Waren für netto 3.000 € nach Köln. S befördert selbst und entrichtet die deutsche EUSt (verzollt und versteuert, 19 %). Wie hoch ist der Rechnungsbetrag brutto? (in €)","antwort":3570,"erklaerung":"Rechtsgrundlage: § 3 Abs. 8 UStG (Lieferort Inland), § 1 Abs. 1 Nr. 1 UStG, § 12 Abs. 1 UStG. 3.000 + 570 = 3.570 €.","stufe":2,"ft":"Der Schweizer Unternehmer S liefert Waren für netto {n} € nach Köln. S befördert selbst und entrichtet die deutsche EUSt (verzollt und versteuert, 19 %). Wie hoch ist der Rechnungsbetrag brutto? (in €)","et":"Rechtsgrundlage: § 3 Abs. 8 UStG (Lieferort Inland), § 1 Abs. 1 Nr. 1 UStG, § 12 Abs. 1 UStG. {n} + {u} = {a} €.","p":{"v":{"n":[2000,6000,100]},"d":{"u":"n*19/100"},"a":"n+u"}},{"frage":"Wie zuvor, aber der Käufer K in Köln ist Schuldner der EUSt (unverzollt und unversteuert). Wie viel Euro Einfuhrumsatzsteuer zahlt K beim Zoll? (Warenwert 3.000 €, 19 %)","antwort":570,"erklaerung":"Rechtsgrundlage: § 3 Abs. 6 S. 1 UStG (Ort Schweiz, nicht steuerbar), § 1 Abs. 1 Nr. 4 UStG (Einfuhr), § 12 Abs. 1 UStG. 3.000 × 0,19 = 570 €.","stufe":3,"ft":"Der Schweizer Unternehmer S liefert Waren für netto {n} € nach Köln. Der Käufer K in Köln ist Schuldner der EUSt (unverzollt und unversteuert). Wie viel Euro Einfuhrumsatzsteuer zahlt K beim Zoll? (Warenwert {n} €, 19 %)","et":"Rechtsgrundlage: § 3 Abs. 6 S. 1 UStG (Ort Schweiz, nicht steuerbar), § 1 Abs. 1 Nr. 4 UStG (Einfuhr), § 12 Abs. 1 UStG. {n} × 0,19 = {a} €.","p":{"v":{"n":[2000,6000,100]},"d":{},"a":"n*19/100"}}]},
+{"kat":"UStG","title":"9. Fernverkauf (§ 3c)","questions":[{"frage":"Die Reichel GmbH (Bonn) liefert per Bahn eine Waschmaschine für 800 € netto an eine Privatperson in Brüssel. Die Lieferschwelle war im Vorjahr nicht überschritten. Wie hoch ist die deutsche Umsatzsteuer bei 19 %? (in €)","antwort":152,"erklaerung":"Rechtsgrundlage: § 3c Abs. 4 S. 1 UStG (Schwelle nicht überschritten), § 3 Abs. 6 S. 4 UStG (Ort Bonn), § 1 Abs. 1 Nr. 1 UStG, § 12 Abs. 1 UStG. 800 × 0,19 = 152 €.","stufe":2,"ft":"Die Reichel GmbH (Bonn) liefert per Bahn eine Waschmaschine für {n} € netto an eine Privatperson in Brüssel. Die Lieferschwelle war im Vorjahr nicht überschritten. Wie hoch ist die deutsche Umsatzsteuer bei 19 %? (in €)","et":"Rechtsgrundlage: § 3c Abs. 4 S. 1 UStG (Schwelle nicht überschritten), § 3 Abs. 6 S. 4 UStG (Ort Bonn), § 1 Abs. 1 Nr. 1 UStG, § 12 Abs. 1 UStG. {n} × 0,19 = {a} €.","p":{"v":{"n":[500,5000,100]},"d":{},"a":"n*19/100"}},{"frage":"Ein Lieferer hatte Fernverkäufe von 9.500 € im Vorjahr und 8.000 € im laufenden Jahr. Nun liefert er für 2.500 € per Paketdienst an eine Privatperson in Wien. Wo ist der Ort der Lieferung?","optionen":["Deutschland, Beginn der Beförderung (§ 3 Abs. 6 S. 1 UStG)","Österreich, Ende der Versendung (§ 3c Abs. 1 UStG)","Deutschland, Sitz des Lieferers (§ 3 Abs. 7 UStG)"],"richtig":1,"erklaerung":"Rechtsgrundlage: § 3c Abs. 1 und Abs. 4 UStG. 8.000 + 2.500 = 10.500 € überschreiten die Lieferschwelle von 10.000 € mit diesem Umsatz. Der Ort liegt in Wien, in Deutschland nicht steuerbar.","stufe":3}]},
+{"kat":"EStG","title":"1. Steuerbegriff, Steuerarten, Rechtsquellen (§ 3 AO)","questions":[{"frage":"Was gehört zum Steuerbegriff nach § 3 Abs. 1 AO?","optionen":["Geldleistung ohne Gegenleistung für eine besondere Leistung (§ 3 Abs. 1 AO)","Geldleistung als Gegenleistung für eine Verwaltungsleistung (§ 3 Abs. 1 AO)","Sachleistung an den Staat (§ 3 Abs. 1 AO)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Abs. 1 AO. Steuern sind Geldleistungen, die keine Gegenleistung für eine besondere Leistung sind. Gebühren und Beiträge sind davon abzugrenzen.","stufe":1},{"frage":"Der Rundfunkbeitrag wird unabhängig davon gezahlt, ob man das Angebot nutzt. Was ist das?","optionen":["Gebühr","Beitrag","Steuer"],"richtig":1,"erklaerung":"Rechtsgrundlage: Abgrenzung zu § 3 Abs. 1 AO. Beiträge sind Geldleistungen für eine angebotene hoheitliche Leistung, egal ob sie genutzt wird. Gebühren zahlt man nur bei tatsächlicher Inanspruchnahme.","stufe":1},{"frage":"Wen binden die Einkommensteuerrichtlinien (EStR)?","optionen":["Nur die Finanzverwaltung","Finanzverwaltung, Steuerpflichtige und Gerichte","Nur die Gerichte"],"richtig":0,"erklaerung":"Rechtsgrundlage: Art. 20 Abs. 3 GG. Das EStG bindet alle. Richtlinien und Erlasse sind Verwaltungsanweisungen und binden nur die Verwaltung.","stufe":1},{"frage":"Welche Rechtsgrundlage hat der Säumniszuschlag als steuerliche Nebenleistung?","optionen":["§ 240 AO","§ 152 AO","§ 146 Abs. 2c AO"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Abs. 4 AO (steuerliche Nebenleistungen), § 240 AO (Säumniszuschlag). Verspätungszuschlag: § 152 AO, Verzögerungsgeld: § 146 Abs. 2c AO.","stufe":2},{"frage":"Was sind Lohnsteuer und Kapitalertragsteuer?","optionen":["Besondere Erhebungsformen der Einkommensteuer (Abzug an der Quelle)","Eigene Steuern neben der Einkommensteuer","Gebühren der Finanzverwaltung"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 38 EStG (Lohnsteuer), § 43 EStG (Kapitalertragsteuer). Die ESt wird nach Veranlagung erhoben (§ 25 EStG). Lohn- und Kapitalertragsteuer werden direkt an der Quelle einbehalten.","stufe":2}]},
+{"kat":"EStG","title":"2. Schema der Einkommensteuer (§ 2 EStG)","questions":[{"frage":"Wie viele Einkunftsarten nennt § 2 Abs. 1 EStG, und wie viele davon sind Gewinneinkunftsarten?","optionen":["7, davon 3 Gewinneinkunftsarten (§ 13, § 15, § 18 EStG)","7, davon 4 Gewinneinkunftsarten","5, davon 3 Gewinneinkunftsarten"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 2 Abs. 1 und Abs. 2 Nr. 1 EStG. Gewinn bei Nr. 1 bis 3, Überschuss bei Nr. 4 bis 7 (§ 19, § 20, § 21, § 22 EStG).","stufe":1},{"frage":"Zu welcher Einkunftsart gehören Zinsen aus einem Sparbuch?","optionen":["Nichtselbständige Arbeit (§ 19 EStG)","Kapitalvermögen (§ 20 EStG)","Vermietung und Verpachtung (§ 21 EStG)"],"richtig":1,"erklaerung":"Rechtsgrundlage: § 20 EStG, Einkünfte aus Kapitalvermögen.","stufe":1},{"frage":"Wie werden die Einkünfte bei den Überschusseinkunftsarten ermittelt?","optionen":["Einnahmen minus Werbungskosten (§ 2 Abs. 2 Nr. 2 EStG)","Betriebseinnahmen minus Betriebsausgaben (§ 4 Abs. 3 EStG)","Betriebsvermögensvergleich (§ 4 Abs. 1 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 2 Abs. 2 Nr. 2 EStG, Werbungskosten nach § 9 EStG.","stufe":2},{"frage":"Wo steht der Altersentlastungsbetrag im Schema?","optionen":["Nach der Summe der Einkünfte, vor dem Gesamtbetrag der Einkünfte (§ 24a EStG)","Nach dem Gesamtbetrag der Einkünfte, vor dem Einkommen (§ 24a EStG)","Nach dem Einkommen, vor dem zu versteuernden Einkommen (§ 24a EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 24a EStG, § 2 Abs. 3 EStG. Summe der Einkünfte minus Altersentlastungsbetrag, Entlastungsbetrag für Alleinerziehende (§ 24b EStG) und Freibetrag für Land- und Forstwirte (§ 13 Abs. 3 EStG) ergibt den Gesamtbetrag der Einkünfte.","stufe":2},{"frage":"Gewerbebetrieb 40.000 €, selbständige Arbeit 2.500 €, Vermietung und Verpachtung 9.200 €. Wie hoch ist die Summe der Einkünfte? (in €)","antwort":51700,"erklaerung":"Rechtsgrundlage: § 15, § 18, § 21 EStG, § 2 Abs. 3 EStG. 40.000 + 2.500 + 9.200 = 51.700 €.","stufe":1,"ft":"Gewerbebetrieb {g} €, selbständige Arbeit {s} €, Vermietung und Verpachtung {v} €. Wie hoch ist die Summe der Einkünfte? (in €)","et":"Rechtsgrundlage: § 15, § 18, § 21 EStG, § 2 Abs. 3 EStG. {g} + {s} + {v} = {a} €.","p":{"v":{"g":[30000,60000,1000],"s":[1000,5000,500],"v":[3000,12000,100]},"d":{},"a":"g+s+v"}},{"frage":"Summe der Einkünfte 51.700 €, Entlastungsbetrag für Alleinerziehende 4.500 €, Sonderausgaben 3.800 €, außergewöhnliche Belastungen 4.100 €. Wie hoch ist das Einkommen? (in €)","antwort":39300,"erklaerung":"Rechtsgrundlage: § 24b EStG, § 10 bis 10c EStG, § 33 bis 33b EStG, § 2 Abs. 4 EStG. 51.700 − 4.500 = 47.200 (Gesamtbetrag der Einkünfte), minus 3.800 minus 4.100 = 39.300 €.","stufe":2,"ft":"Summe der Einkünfte {s} €, Entlastungsbetrag für Alleinerziehende {e} €, Sonderausgaben {sa} €, außergewöhnliche Belastungen {ag} €. Wie hoch ist das Einkommen? (in €)","et":"Rechtsgrundlage: § 24b EStG, § 10 bis 10c EStG, § 33 bis 33b EStG, § 2 Abs. 4 EStG. {s} − {e} = {gde} (Gesamtbetrag der Einkünfte), minus {sa} minus {ag} = {a} €.","p":{"v":{"s":[40000,70000,1000],"e":[2000,5000,500],"sa":[2000,6000,100],"ag":[1000,5000,100]},"d":{"gde":"s-e"},"a":"gde-sa-ag"}},{"frage":"Land- und Forstwirtschaft 20.230 €, nichtselbständige Arbeit 24.000 €, sonstige Einkünfte 5.000 €. Abzüge: Altersentlastungsbetrag 1.900 €, Entlastungsbetrag für Alleinerziehende 4.260 €, Freibetrag Land- und Forstwirte 900 €, Sonderausgaben 4.500 €, außergewöhnliche Belastungen 2.200 €, Kinderfreibeträge 9.756 €. Wie hoch ist das zu versteuernde Einkommen? (in €)","antwort":25714,"erklaerung":"Rechtsgrundlage: § 2 Abs. 3 bis 5 EStG, § 24a, § 24b, § 13 Abs. 3, § 32 Abs. 6 EStG. Summe der Einkünfte 49.230 minus 7.060 = 42.170 (Gesamtbetrag), minus 6.700 = 35.470 (Einkommen), minus 9.756 = 25.714 €.","stufe":3,"ft":"Land- und Forstwirtschaft {lf} €, nichtselbständige Arbeit {na} €, sonstige Einkünfte {so} €. Abzüge: Altersentlastungsbetrag {ae} €, Entlastungsbetrag für Alleinerziehende {en} €, Freibetrag Land- und Forstwirte {fb} €, Sonderausgaben {sa} €, außergewöhnliche Belastungen {ag} €, Kinderfreibeträge {kf} €. Wie hoch ist das zu versteuernde Einkommen? (in €)","et":"Rechtsgrundlage: § 2 Abs. 3 bis 5 EStG, § 24a, § 24b, § 13 Abs. 3, § 32 Abs. 6 EStG. Summe der Einkünfte {s} minus {ab1} = {gde} (Gesamtbetrag), minus {ab2} = {ein} (Einkommen), minus {kf} = {a} €.","p":{"v":{"lf":[15000,25000,1000],"na":[20000,35000,1000],"so":[2000,8000,500],"ae":[1000,3000,100],"en":[3000,5000,100],"fb":[500,1000,100],"sa":[3000,6000,100],"ag":[1000,4000,100],"kf":[6000,12000,100]},"d":{"s":"lf+na+so","ab1":"ae+en+fb","gde":"s-ab1","ab2":"sa+ag","ein":"gde-ab2"},"a":"ein-kf"}}]},
+{"kat":"EStG","title":"3. Persönliche Steuerpflicht (§ 1 EStG, § 8, § 9 AO)","questions":[{"frage":"Tanja Rauch hat ihren Wohnsitz in Deutschland und arbeitet oft in den Niederlanden. Welche Steuerpflicht liegt vor?","optionen":["Unbeschränkt, § 1 Abs. 1 EStG i. V. m. § 8 AO","Beschränkt, § 1 Abs. 4 EStG","Erweitert unbeschränkt, § 1 Abs. 2 EStG"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 1 Abs. 1 EStG, § 8 AO (Wohnsitz). Die Tätigkeit im Ausland ändert nichts, es gilt das Welteinkommensprinzip.","stufe":1},{"frage":"Der Türke Mustafa Gütel hat mit seiner Familie eine Mietwohnung in Mannheim und ein eigenes Haus in der Türkei, wo er vier Sommermonate verbringt. Welche Steuerpflicht liegt vor?","optionen":["Unbeschränkt, § 1 Abs. 1 EStG, die Staatsangehörigkeit spielt keine Rolle","Beschränkt, § 1 Abs. 4 EStG, weil er Türke ist","Keine Steuerpflicht, weil er ein Haus im Ausland hat"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 1 Abs. 1 EStG, § 8 AO. Der inländische Wohnsitz genügt, ein zweiter Wohnsitz im Ausland schadet nicht.","stufe":1},{"frage":"Der WDR (Anstalt des öffentlichen Rechts) hat 15 Mio. € Gebühreneinnahmen. Ist er einkommensteuerpflichtig?","optionen":["Nein, keine natürliche Person (§ 1 Abs. 1 EStG), allenfalls Körperschaftsteuer","Ja, unbeschränkt (§ 1 Abs. 1 EStG)","Ja, beschränkt (§ 1 Abs. 4 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 1 Abs. 1 EStG. Einkommensteuerpflichtig sind nur natürliche Personen.","stufe":1},{"frage":"Der US-Architekt Richard Star wohnt vom 01.02. bis 15.12. im Hotel in Deutschland und war zwei Wochen in den USA. Sein Wohnsitz ist Boston. Welche Steuerpflicht liegt vor?","optionen":["Unbeschränkt, § 1 Abs. 1 EStG, gewöhnlicher Aufenthalt nach § 9 AO","Beschränkt, § 1 Abs. 4 EStG","Keine, ein Hotel ist kein Wohnsitz (§ 8 AO)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 1 Abs. 1 EStG, § 9 AO. Das Hotelzimmer ist kein Wohnsitz, aber der Aufenthalt dauert mehr als 6 Monate. Die zwei Wochen USA sind eine kurzfristige Unterbrechung.","stufe":2},{"frage":"Der Botschafter Achim Gass (deutsche Staatsangehörigkeit) arbeitet in Madrid und wird vom Auswärtigen Amt bezahlt. Welche Steuerpflicht liegt vor?","optionen":["Erweitert unbeschränkt, § 1 Abs. 2 EStG","Unbeschränkt, § 1 Abs. 1 EStG","Beschränkt, § 1 Abs. 4 EStG"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 1 Abs. 2 EStG. Deutscher Staatsangehöriger ohne Wohnsitz im Inland, Dienstverhältnis zu einer inländischen juristischen Person des öffentlichen Rechts, Lohn aus einer inländischen öffentlichen Kasse.","stufe":3},{"frage":"Van Dijkstra wohnt in den Niederlanden und arbeitet in Aachen. Welche Steuerpflicht liegt ohne Antrag vor?","optionen":["Beschränkt, § 1 Abs. 4 EStG i. V. m. § 49 EStG","Unbeschränkt, § 1 Abs. 1 EStG","Fiktiv unbeschränkt, § 1 Abs. 3 EStG, automatisch"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 1 Abs. 4 EStG, § 49 EStG. Kein Wohnsitz und kein gewöhnlicher Aufenthalt im Inland, aber inländische Einkünfte.","stufe":3},{"frage":"Frau Ritter (Roermond, Niederlande) hat 36.000 € inländische und 4.000 € ausländische Einkünfte. Wie viel Prozent ihrer Einkünfte unterliegen der deutschen Einkommensteuer?","antwort":90,"erklaerung":"Rechtsgrundlage: § 1 Abs. 3 S. 2 Nr. 1 EStG. Mindestens 90 % der Einkünfte müssen der deutschen ESt unterliegen. Dann kann sie die Behandlung als unbeschränkt steuerpflichtig beantragen.","stufe":3,"ft":"Frau Ritter (Roermond, Niederlande) hat {i} € inländische und {au} € ausländische Einkünfte. Wie viel Prozent ihrer Einkünfte unterliegen der deutschen Einkommensteuer?","et":"Rechtsgrundlage: § 1 Abs. 3 S. 2 Nr. 1 EStG. {i} ÷ {t} = {a} %. Die Grenze von 90 % ist {ok}. Nur dann kann sie die Behandlung als unbeschränkt steuerpflichtig beantragen.","p":{"v":{"t":[20000,50000,10000],"p":[60,95,5]},"d":{"i":"t*p/100","au":"t-i","ok":"p>=90?\"erreicht\":\"nicht erreicht\""},"a":"p"}}]},
+{"kat":"EStG","title":"4. Einnahmen und Sachbezüge (§ 8 EStG)","questions":[{"frage":"Welche Vorschrift gilt für Einnahmen in Geld (Lohn), welche für Sachbezüge wie eine Wohnung?","optionen":["Geld: § 8 Abs. 1 EStG, Sachbezug: § 8 Abs. 2 EStG","Geld: § 8 Abs. 2 EStG, Sachbezug: § 8 Abs. 1 EStG","Beides: § 8 Abs. 3 EStG"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 8 Abs. 1 und 2 EStG. Verbilligter Warenbezug beim Arbeitgeber: § 8 Abs. 3 EStG.","stufe":1},{"frage":"Fritz De Boer erhält ab 01.10.2023 monatlich 4.000 € brutto. Wie hoch ist der Barlohn bis zum 31.12.2023? (in €)","antwort":12000,"erklaerung":"Rechtsgrundlage: § 19 Abs. 1 EStG, § 8 Abs. 1 EStG. 3 Monate × 4.000 = 12.000 €.","stufe":1,"ft":"Fritz De Boer erhält ab 01.10.2023 monatlich {m} € brutto. Wie hoch ist der Barlohn bis zum 31.12.2023? (in €)","et":"Rechtsgrundlage: § 19 Abs. 1 EStG, § 8 Abs. 1 EStG. 3 Monate × {m} = {a} €.","p":{"v":{"m":[3000,6000,50]},"d":{},"a":"m*3"}},{"frage":"Die ortsübliche Kaltmiete einer Betriebswohnung beträgt 500 € (unter 25 € je m²). Wie viel Euro muss der Arbeitnehmer mindestens zahlen, damit kein steuerpflichtiger Vorteil entsteht?","antwort":333.33,"erklaerung":"Rechtsgrundlage: § 8 Abs. 2 S. 12 EStG (Zwei-Drittel-Regel). 500 × 2/3 = 333,33 €. De Boer zahlt 400 €, also entsteht kein steuerpflichtiger geldwerter Vorteil.","stufe":2,"ft":"Die ortsübliche Kaltmiete einer Betriebswohnung beträgt {o} € (unter 25 € je m²). Wie viel Euro muss der Arbeitnehmer mindestens zahlen, damit kein steuerpflichtiger Vorteil entsteht?","et":"Rechtsgrundlage: § 8 Abs. 2 S. 12 EStG (Zwei-Drittel-Regel). {o} × 2/3 = {a} €. Wer mindestens so viel zahlt, hat keinen steuerpflichtigen geldwerten Vorteil.","p":{"v":{"o":[450,900,30]},"d":{},"a":"o*2/3"}},{"frage":"Die ortsübliche Miete einer Betriebswohnung beträgt 900 €, der Arbeitnehmer zahlt 400 €. Nach dem Abschlag von einem Drittel ist die Vergleichsmiete 600 €. Wie hoch ist der monatliche steuerpflichtige geldwerte Vorteil? (in €)","antwort":200,"erklaerung":"Rechtsgrundlage: § 8 Abs. 2 S. 12 EStG. Die Zahlung liegt unter 2/3 (600 €). Vorteil: 600 minus 400 = 200 € (Rechenweg wie im Unterricht).","stufe":2,"ft":"Die ortsübliche Miete einer Betriebswohnung beträgt {o} €, der Arbeitnehmer zahlt {z} €. Nach dem Abschlag von einem Drittel ist die Vergleichsmiete {vm} €. Wie hoch ist der monatliche steuerpflichtige geldwerte Vorteil? (in €)","et":"Rechtsgrundlage: § 8 Abs. 2 S. 12 EStG. Die Zahlung liegt unter 2/3 ({vm} €). Vorteil: {vm} minus {z} = {a} € (Rechenweg wie im Unterricht).","p":{"v":{"o":[600,1200,300],"z":[200,350,50]},"d":{"vm":"o*2/3"},"a":"vm-z"}},{"frage":"Ein Neuwagen hat den Listenpreis 30.737,70 € brutto, der Mitarbeiter zahlt 23.053,27 €. Wie hoch ist der steuerpflichtige geldwerte Vorteil nach 4 % Abschlag und Rabattfreibetrag von 1.080 €? (in €)","antwort":5374.92,"erklaerung":"Rechtsgrundlage: § 8 Abs. 3 EStG. 30.737,70 minus 4 % (1.229,51) = 29.508,19, minus 23.053,27 = 6.454,92, minus 1.080 = 5.374,92 €.","stufe":3,"ft":"Ein Neuwagen hat den Listenpreis {lp} € brutto, der Mitarbeiter zahlt {z} €. Wie hoch ist der steuerpflichtige geldwerte Vorteil nach 4 % Abschlag und Rabattfreibetrag von 1.080 €? (in €)","et":"Rechtsgrundlage: § 8 Abs. 3 EStG. {lp} minus 4 % ({ab}) = {bew}, minus {z} = {vt}, minus 1.080 = {a} €.","p":{"v":{"lp":[26000,46000,500],"r":[15,25,5]},"d":{"z":"lp*(100-r)/100","ab":"lp*4/100","bew":"lp-ab","vt":"bew-z"},"a":"vt-1080"}},{"frage":"Barlohn 12.000 €, Betriebswohnung 0 €, Neuwagenvorteil 5.374,92 €. Wie hoch sind die Einnahmen aus nichtselbständiger Arbeit insgesamt? (in €)","antwort":17374.92,"erklaerung":"Rechtsgrundlage: § 19 Abs. 1 EStG, § 8 Abs. 1, 2 und 3 EStG. 12.000 + 0 + 5.374,92 = 17.374,92 €.","stufe":3,"ft":"Barlohn {b} €, Betriebswohnung 0 €, Neuwagenvorteil {vt} €. Wie hoch sind die Einnahmen aus nichtselbständiger Arbeit insgesamt? (in €)","et":"Rechtsgrundlage: § 19 Abs. 1 EStG, § 8 Abs. 1, 2 und 3 EStG. {b} + 0 + {vt} = {a} €.","p":{"v":{"b":[9000,18000,1000],"vt":[2000,8000,500]},"d":{},"a":"b+vt"}},{"frage":"Firmenwagen mit Listenpreis 40.000 €, Entfernung Wohnung zur Arbeit 20 km. Wie hoch ist der monatliche geldwerte Vorteil nach der 1-%-Regel plus 0,03-%-Regel? (in €)","antwort":640,"erklaerung":"Rechtsgrundlage: § 8 Abs. 2 S. 2 EStG i. V. m. § 6 Abs. 1 Nr. 4 S. 2 EStG (1 %), § 8 Abs. 2 S. 3 EStG (0,03 % je km). 400 + 40.000 × 0,0003 × 20 = 400 + 240 = 640 €.","stufe":3,"ft":"Firmenwagen mit Listenpreis {lp} €, Entfernung Wohnung zur Arbeit {km} km. Wie hoch ist der monatliche geldwerte Vorteil nach der 1-%-Regel plus 0,03-%-Regel? (in €)","et":"Rechtsgrundlage: § 8 Abs. 2 S. 2 EStG i. V. m. § 6 Abs. 1 Nr. 4 S. 2 EStG (1 %), § 8 Abs. 2 S. 3 EStG (0,03 % je km). {e1} + {lp} × 0,0003 × {km} = {e1} + {e2} = {a} €.","p":{"v":{"lp":[30000,60000,1000],"km":[10,30,10]},"d":{"e1":"lp/100","e2":"lp*3*km/10000"},"a":"e1+e2"}}]},
+{"kat":"EStG","title":"5. Steuerbare, steuerfreie Einnahmen und Befreiungen (§ 3 EStG)","questions":[{"frage":"Welche dieser Einnahmen ist nicht steuerbar?","optionen":["Lottogewinn","Arbeitslohn (§ 19 EStG)","Zinsen (§ 20 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 2 Abs. 1 EStG (abschließende Einkunftsarten). Lotto, Toto, Erbschaften, Schenkungen und Liebhaberei sind nicht steuerbar.","stufe":1},{"frage":"Laura erhält nach einem Verkehrsunfall 700 € von der Berufsgenossenschaft. Welche Vorschrift befreit die Zahlung?","optionen":["§ 3 Nr. 1a EStG","§ 3 Nr. 2 EStG","§ 3 Nr. 51 EStG"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Nr. 1a EStG (Leistungen aus Kranken-, Pflege- und gesetzlicher Unfallversicherung). Steuerfrei, 700 €.","stufe":1},{"frage":"Welche Vorschrift befreit das Arbeitslosengeld, und was gilt zusätzlich?","optionen":["§ 3 Nr. 2 EStG, es unterliegt dem Progressionsvorbehalt (§ 32b EStG)","§ 3 Nr. 1a EStG, ohne weitere Folgen","§ 3 Nr. 51 EStG, ohne weitere Folgen"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Nr. 2 EStG, § 32b EStG. Steuerfrei, erhöht aber den Steuersatz auf das übrige Einkommen.","stufe":2},{"frage":"Laura erhält während der Arbeitslosigkeit vom 01.05. bis 30.11.2026 monatlich 130 € Wohngeld. Wie viel Euro sind insgesamt steuerfrei? (§ 3 Nr. 58 EStG)","antwort":910,"erklaerung":"Rechtsgrundlage: § 3 Nr. 58 EStG. 7 Monate × 130 = 910 € steuerfrei.","stufe":2,"ft":"Laura erhält während der Arbeitslosigkeit vom 01.05. bis 30.11.2026 monatlich {w} € Wohngeld. Wie viel Euro sind insgesamt steuerfrei? (§ 3 Nr. 58 EStG)","et":"Rechtsgrundlage: § 3 Nr. 58 EStG. 7 Monate × {w} = {a} € steuerfrei.","p":{"v":{"w":[100,200,5]},"d":{},"a":"w*7"}},{"frage":"Laura erhält vom neuen Arbeitgeber 400 € Geburtshilfe für ihre Tochter. Wie ist das zu behandeln?","optionen":["Steuerpflichtig, § 8 Abs. 1 EStG","Steuerfrei, § 3 Nr. 1a EStG","Steuerfrei, § 3 Nr. 51 EStG"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 8 Abs. 1 EStG, § 19 Abs. 1 Nr. 1 EStG. Zuwendung des Arbeitgebers, keine Befreiung nach § 3 EStG.","stufe":2},{"frage":"Der Arbeitgeber überlässt Laura kostenlos einen PC mit Internetzugang zur privaten Nutzung. Welche Vorschrift befreit das?","optionen":["§ 3 Nr. 45 EStG","§ 3 Nr. 34 EStG","§ 3 Nr. 33 EStG"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 3 Nr. 45 EStG. Steuerfrei ist die private Nutzung betrieblicher Datenverarbeitungsgeräte und Telekommunikationsgeräte.","stufe":2},{"frage":"Laura erhielt 700 € Unfallleistung, 1.700 € Krankenversicherungserstattung, 910 € Wohngeld, 400 € Geburtshilfe und kostenlose PC-Nutzung (480 € im Jahr). Wie viel Euro davon sind steuerpflichtig?","antwort":400,"erklaerung":"Rechtsgrundlage: § 3 Nr. 1a, Nr. 58, Nr. 45 EStG und § 8 Abs. 1 EStG. Steuerfrei sind 700 + 1.700 + 910 + 480 = 3.790 €. Steuerpflichtig bleibt nur die Geburtshilfe mit 400 €.","stufe":3,"ft":"Laura erhielt {u} € Unfallleistung, {k} € Krankenversicherungserstattung, {wg} € Wohngeld, {g} € Geburtshilfe und kostenlose PC-Nutzung ({pc} € im Jahr). Wie viel Euro davon sind steuerpflichtig?","et":"Rechtsgrundlage: § 3 Nr. 1a, Nr. 58, Nr. 45 EStG und § 8 Abs. 1 EStG. Steuerfrei sind {u} + {k} + {wg} + {pc} = {fr} €. Steuerpflichtig bleibt nur die Geburtshilfe mit {a} €.","p":{"v":{"u":[500,900,100],"k":[1500,2500,100],"wg":[700,1200,100],"g":[200,600,100],"pc":[360,600,60]},"d":{"fr":"u+k+wg+pc"},"a":"g"}}]},
+{"kat":"EStG","title":"6. Zufluss und Abfluss (§ 11 EStG, § 38a Abs. 1 EStG)","questions":[{"frage":"Nach welchem Prinzip werden Einnahmen und Ausgaben bei der Überschusseinkunftsermittlung zeitlich zugerechnet?","optionen":["Zufluss- und Abflussprinzip, § 11 EStG","Realisationsprinzip, § 252 HGB","Leistungszeitpunkt, § 13 UStG"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 11 Abs. 1 S. 1 EStG (Einnahmen) und § 11 Abs. 2 S. 1 EStG (Ausgaben). Maßgeblich ist der Zahlungszeitpunkt.","stufe":1},{"frage":"Mieter Paulsen zahlt am 28.12.2023 die Januarmiete 2024, fällig am 01.01.2024. In welchem Jahr ist sie bei ihm Ausgabe?","optionen":["2024, 10-Tage-Regel (§ 11 Abs. 2 S. 2 EStG)","2023, Zahlungszeitpunkt (§ 11 Abs. 2 S. 1 EStG)","2023, Fälligkeit (§ 11 Abs. 1 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 11 Abs. 2 S. 2 EStG. Regelmäßig wiederkehrende Zahlung, Zahlung und Fälligkeit liegen innerhalb von 10 Tagen um den Jahreswechsel, also zählt die wirtschaftliche Zugehörigkeit (Januar 2024).","stufe":2},{"frage":"Pia Wörner überweist den Krankenversicherungsbeitrag für Dezember 2023, fällig Mitte Dezember, erst am 05.01.2024. In welchem Jahr ist es Ausgabe?","optionen":["2024, Zahlungsjahr (§ 11 Abs. 2 S. 1 EStG)","2023, 10-Tage-Regel (§ 11 Abs. 2 S. 2 EStG)","2023, Fälligkeit (§ 11 Abs. 2 S. 1 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 11 Abs. 2 S. 1 EStG. Die Fälligkeit (Mitte Dezember) liegt nicht im 10-Tage-Zeitraum, deshalb keine 10-Tage-Regel.","stufe":2},{"frage":"Hannelore Maus lässt sich Sparbuchzinsen für 2023 erst am 23.02.2024 gutschreiben. In welchem Jahr sind sie zugeflossen?","optionen":["2023, Zinsen gelten am 31.12. als zugeflossen (§ 11 Abs. 1 EStG)","2024, Tag der Gutschrift (§ 11 Abs. 1 S. 1 EStG)","2024, 10-Tage-Regel (§ 11 Abs. 1 S. 2 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 11 Abs. 1 EStG. Sparbuchzinsen gelten nach der Regel im Unterricht immer am 31.12. als zugeflossen, unabhängig vom Gutschriftstag.","stufe":2},{"frage":"Max Mertens' Januargehalt 2018 wird schon im Dezember 2017 überwiesen. In welchem Jahr ist es bezogen?","optionen":["2018, laufender Arbeitslohn (§ 38a Abs. 1 S. 2 EStG)","2017, Zahlungsjahr (§ 11 Abs. 1 S. 1 EStG)","2017, 10-Tage-Regel (§ 11 Abs. 1 S. 2 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 38a Abs. 1 S. 2 EStG. Laufender Arbeitslohn gilt in dem Kalenderjahr als bezogen, in dem der Lohnzahlungszeitraum endet (hier Januar 2018).","stufe":2},{"frage":"Stefan Elster erhält den Dezemberlohn 2023 (fällig 31.12.2023) erst am 12.01.2024. In welchem Jahr ist er bezogen?","optionen":["2023, laufender Arbeitslohn (§ 38a Abs. 1 S. 2 EStG)","2024, Zahlungsjahr (§ 11 Abs. 1 S. 1 EStG)","2024, sonstiger Bezug (§ 38a Abs. 1 S. 3 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 38a Abs. 1 S. 2 EStG. Der Lohnzahlungszeitraum (Dezember) endet 2023, die späte Zahlung ändert daran nichts.","stufe":3},{"frage":"Sabine Meier erhält das Weihnachtsgeld 2017 erst am 03.01.2018. In welchem Jahr ist es zugeflossen?","optionen":["2018, sonstiger Bezug (§ 38a Abs. 1 S. 3 EStG)","2017, laufender Arbeitslohn (§ 38a Abs. 1 S. 2 EStG)","2017, 10-Tage-Regel (§ 11 Abs. 1 S. 2 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 38a Abs. 1 S. 3 EStG. Sonstige Bezüge gelten in dem Jahr als bezogen, in dem sie zufließen. Weihnachtsgeld ist nicht regelmäßig wiederkehrend, die 10-Tage-Regel greift nicht.","stufe":3},{"frage":"Rechtsanwalt Dr. Juris zahlt am 28.12.2023 die Miete für das ganze Jahr 2024 im Voraus (3.000 € monatlich, Fälligkeit jeweils zu Monatsbeginn). Wie viel Euro Betriebsausgaben entfallen auf 2023? (§ 11 Abs. 2 EStG)","antwort":33000,"erklaerung":"Rechtsgrundlage: § 11 Abs. 2 S. 1 und S. 2 EStG. Die Januarmiete (3.000 €) zählt nach der 10-Tage-Regel zu 2024. Februar bis Dezember: 11 × 3.000 = 33.000 € im Zahlungsjahr 2023.","stufe":3,"ft":"Rechtsanwalt Dr. Juris zahlt am 28.12.2023 die Miete für das ganze Jahr 2024 im Voraus ({m} € monatlich, Fälligkeit jeweils zu Monatsbeginn). Wie viel Euro Betriebsausgaben entfallen auf 2023? (§ 11 Abs. 2 EStG)","et":"Rechtsgrundlage: § 11 Abs. 2 S. 1 und S. 2 EStG. Die Januarmiete ({m} €) zählt nach der 10-Tage-Regel zu 2024. Februar bis Dezember: 11 × {m} = {a} € im Zahlungsjahr 2023.","p":{"v":{"m":[2000,5000,100]},"d":{},"a":"m*11"}}]},
+{"kat":"EStG","title":"7. Veranlagung (§ 25, § 46 EStG, § 149 AO, §§ 169, 170 AO)","questions":[{"frage":"Wie wird die Einkommensteuer grundsätzlich festgesetzt?","optionen":["Nach Ablauf des Kalenderjahres durch Veranlagung (§ 25 Abs. 1 EStG)","Monatlich durch Vorauszahlung (§ 37 EStG)","Nur durch den Lohnsteuerabzug (§ 38 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 25 Abs. 1 EStG. Veranlagt wird nach Ablauf des Kalenderjahres, soweit nicht nach § 46 EStG eine Veranlagung unterbleibt.","stufe":1},{"frage":"Ein Arbeitnehmer hat nur Lohn mit Lohnsteuerabzug. Wird er grundsätzlich veranlagt?","optionen":["Nein, die ESt gilt durch den Lohnsteuerabzug als abgegolten (§ 46 Abs. 4 EStG)","Ja, immer (§ 25 Abs. 1 EStG)","Ja, ab 410 € Lohn (§ 46 Abs. 2 Nr. 1 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 25 Abs. 1 i. V. m. § 46 Abs. 4 EStG. Eine Veranlagung findet nur bei Pflicht- oder Antragsveranlagung statt.","stufe":1},{"frage":"Ab mehr als wie viel Euro Nebeneinkünften (ohne Lohnsteuerabzug) besteht für Arbeitnehmer Veranlagungspflicht nach § 46 Abs. 2 Nr. 1 EStG?","antwort":410,"erklaerung":"Rechtsgrundlage: § 46 Abs. 2 Nr. 1 EStG. Übersteigen die Einkünfte ohne Lohnsteuerabzug 410 €, wird von Amts wegen veranlagt.","stufe":1},{"frage":"Der alleinstehende Viktor Menger hat nur 18.000 € Lohn mit Lohnsteuerabzug. Wie kann er veranlagt werden?","optionen":["Nur auf Antrag (§ 46 Abs. 2 Nr. 8 EStG), sinnvoll bei einer Erstattung","Von Amts wegen (§ 46 Abs. 2 Nr. 1 EStG)","Gar nicht, auch nicht auf Antrag (§ 46 Abs. 4 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 46 Abs. 2 Nr. 8 EStG (Antragsveranlagung). Ein Antrag lohnt sich vor allem bei Erstattungen, z. B. wegen Werbungskosten über dem Pauschbetrag.","stufe":2},{"frage":"Helmut Seifert hat 18.300 € Lohn und 1.200 € Arbeitslosengeld (Progressionsvorbehalt). Wie wird er veranlagt?","optionen":["Pflichtveranlagung, § 46 Abs. 2 Nr. 1 EStG (über 410 €)","Antragsveranlagung, § 46 Abs. 2 Nr. 8 EStG","Keine Veranlagung, § 46 Abs. 4 EStG"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 46 Abs. 2 Nr. 1 EStG, § 32b EStG. Leistungen mit Progressionsvorbehalt über 410 € führen zur Pflichtveranlagung.","stufe":2},{"frage":"Bis wann ist bei Pflichtveranlagung die Steuererklärung grundsätzlich abzugeben (ohne Steuerberater)?","optionen":["31. Juli des Folgejahres (§ 149 Abs. 2 AO)","31. Dezember des Folgejahres (§ 149 Abs. 2 AO)","Ablauf des 4. Kalenderjahres (§ 169 AO)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 149 Abs. 2 AO. Bei Einreichung über einen Steuerberater gilt eine spätere Frist, Ende Februar des Zweitfolgejahres.","stufe":2},{"frage":"Manfred und Sandra Berg sind Ehegatten mit Lohn, Manfred hat Steuerklasse III, Sandra Steuerklasse V. Wie werden sie veranlagt?","optionen":["Pflichtveranlagung, § 46 Abs. 2 Nr. 3 EStG","Antragsveranlagung, § 46 Abs. 2 Nr. 8 EStG","Keine Veranlagung, § 46 Abs. 4 EStG"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 46 Abs. 2 Nr. 3 EStG. Bei Ehegatten mit den Steuerklassen III und V wird von Amts wegen veranlagt.","stufe":3},{"frage":"Benno Lachmann hat 29.000 € Lohn, auf seiner Lohnsteuerkarte ist ein Freibetrag von 4.000 € eingetragen (§ 39a EStG). Wie wird er veranlagt?","optionen":["Pflichtveranlagung, § 46 Abs. 2 Nr. 4 EStG","Antragsveranlagung, § 46 Abs. 2 Nr. 8 EStG","Keine Veranlagung, § 46 Abs. 4 EStG"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 46 Abs. 2 Nr. 4 EStG, § 39a EStG. Ein eingetragener Freibetrag bei Arbeitslohn über der Grenze führt zur Pflichtveranlagung.","stufe":3},{"frage":"Ein Arbeitnehmer beantragt die Veranlagung für 2023. Bis wann ist der Antrag spätestens möglich (§§ 169, 170 AO)?","optionen":["31.12.2026","31.12.2027","31.12.2028"],"richtig":1,"erklaerung":"Rechtsgrundlage: § 169, § 170 AO. Freiwillig bis zum Ablauf des 4. Kalenderjahres, das auf das Entstehungsjahr 2023 folgt, also bis 31.12.2027.","stufe":3}]},
+{"kat":"EStG","title":"8. Veranlagungsarten und Tarif (§ 26 bis 26b, § 32a EStG)","questions":[{"frage":"Welcher Tarif gilt bei Einzelveranlagung, welcher bei Zusammenveranlagung?","optionen":["Grundtarif bzw. Splittingtarif (§ 32a Abs. 1 bzw. Abs. 5 EStG)","Splittingtarif bzw. Grundtarif","Immer der Grundtarif"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 32a Abs. 1 EStG (Grundtarif), § 32a Abs. 5 EStG (Splittingtarif), § 26b EStG (Zusammenveranlagung).","stufe":1},{"frage":"Wie funktioniert das Splittingverfahren?","optionen":["Steuer auf die Hälfte des zvE berechnen und verdoppeln (§ 32a Abs. 5 EStG)","Steuer auf das doppelte zvE berechnen und halbieren","Steuer auf das zvE berechnen und verdoppeln"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 32a Abs. 5 EStG. Die Steuer ergibt sich auf die Hälfte des gemeinsamen zvE und wird dann verdoppelt.","stufe":1},{"frage":"Bis zu welchem zu versteuernden Einkommen beträgt die Steuer im Grundtarif 0 € (Grundfreibetrag, § 32a Abs. 1 EStG)? (in €)","antwort":12348,"erklaerung":"Rechtsgrundlage: § 32a Abs. 1 S. 2 Nr. 1 EStG. Nullzone bis 12.348 €, beim Splittingtarif bis 24.696 €.","stufe":1},{"frage":"Ewald und Gerda Siebert wohnen zusammen, sind beide unbeschränkt steuerpflichtig und Arbeitnehmer. Wie werden sie veranlagt?","optionen":["Zusammenveranlagung mit Splittingtarif (§ 26b, § 32a Abs. 5 EStG)","Einzelveranlagung mit Grundtarif (§ 26a, § 32a Abs. 1 EStG)","Einzelveranlagung mit Splittingtarif (§ 26a, § 32a Abs. 5 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 26 Abs. 1, § 26b EStG. Beide sind unbeschränkt steuerpflichtig und leben nicht dauernd getrennt, ein Wahlrecht zur Einzelveranlagung wurde nicht ausgeübt.","stufe":2},{"frage":"Erich Reimann ist seit 3 Jahren dauernd getrennt von seiner Ehefrau Gisela. Wie wird er veranlagt?","optionen":["Einzelveranlagung mit Grundtarif (§ 26a, § 32a Abs. 1 EStG)","Zusammenveranlagung mit Splittingtarif (§ 26b EStG)","Einzelveranlagung mit Splittingtarif"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 26 Abs. 1 EStG, § 26a EStG. Dauernd getrennt lebende Ehegatten erfüllen die Voraussetzungen für die Zusammenveranlagung nicht.","stufe":2},{"frage":"Grundtarif, zvE 14.500 €. Zone 12.349 bis 17.799 €: (914,51 · y + 1.400) · y mit y = (zvE minus 12.348) ÷ 10.000. Wie hoch ist die tarifliche ESt? (auf volle Euro abrunden)","antwort":343,"erklaerung":"Rechtsgrundlage: § 32a Abs. 1 S. 2 Nr. 2 EStG. y = 0,2152, (914,51 · 0,2152 + 1.400) · 0,2152 = 343,63 €, abgerundet 343 €.","stufe":2,"ft":"Grundtarif, zvE {z} €. Zone 12.349 bis 17.799 €: (914,51 · y + 1.400) · y mit y = (zvE minus 12.348) ÷ 10.000. Wie hoch ist die tarifliche ESt? (auf volle Euro abrunden)","et":"Rechtsgrundlage: § 32a Abs. 1 S. 2 Nr. 2 EStG. y = {y}, (914,51 · y + 1.400) · y = {st} €, abgerundet {a} €.","p":{"v":{"z":[13000,17000,50]},"d":{"y":"(z-12348)/10000","st":"Math.round(((914.51*y+1400)*y)*100)/100"},"a":"Math.floor((914.51*y+1400)*y)"}},{"frage":"Sabrina Hetzlers Ehemann starb im Jahr 03, die Voraussetzungen der Zusammenveranlagung lagen bis dahin vor. Wie wird sie im Jahr 04 veranlagt?","optionen":["Einzelveranlagung mit Splittingtarif (Verwitwetensplitting, § 32a Abs. 6 Nr. 1 EStG)","Zusammenveranlagung (§ 26b EStG)","Einzelveranlagung mit Grundtarif (§ 32a Abs. 1 EStG)"],"richtig":0,"erklaerung":"Rechtsgrundlage: § 32a Abs. 6 S. 1 Nr. 1 EStG. Im Jahr nach dem Todesjahr gilt für die Verwitwete der Splittingtarif.","stufe":3},{"frage":"Zusammenveranlagung, gemeinsames zvE 103.950 €. Splittingtarif: Hälfte 51.975 €, Zone 17.800 bis 69.878 €: (173,10 · z + 2.397) · z + 1.034,87 mit z = (Hälfte minus 17.799) ÷ 10.000. Wie hoch ist die ESt? (Zwischenergebnis abrunden, dann verdoppeln, in €)","antwort":22496,"erklaerung":"Rechtsgrundlage: § 32a Abs. 1 S. 2 Nr. 3, Abs. 5 EStG. z = 3,4176, Steuer 11.248,66 €, abgerundet 11.248 €, mal 2 = 22.496 €.","stufe":3,"ft":"Zusammenveranlagung, gemeinsames zvE {g} €. Splittingtarif: Hälfte {h} €, Zone 17.800 bis 69.878 €: (173,10 · z + 2.397) · z + 1.034,87 mit z = (Hälfte minus 17.799) ÷ 10.000. Wie hoch ist die ESt? (Zwischenergebnis abrunden, dann verdoppeln, in €)","et":"Rechtsgrundlage: § 32a Abs. 1 S. 2 Nr. 3, Abs. 5 EStG. z = {z}, Steuer {st} €, abgerundet {hs} €, mal 2 = {a} €.","p":{"v":{"g":[60000,120000,1000]},"d":{"h":"g/2","z":"(h-17799)/10000","st":"Math.round(((173.10*z+2397)*z+1034.87)*100)/100","hs":"Math.floor((173.10*z+2397)*z+1034.87)"},"a":"2*hs"}},{"frage":"Grundtarif, zvE 176.470 €. Zone ab 69.879 bis 277.825 €: 0,42 · zvE minus 11.135,63. Wie hoch ist die ESt? (auf volle Euro abrunden)","antwort":62981,"erklaerung":"Rechtsgrundlage: § 32a Abs. 1 S. 2 Nr. 4 EStG. 0,42 · 176.470 = 74.117,40 minus 11.135,63 = 62.981,77 €, abgerundet 62.981 €.","stufe":3,"ft":"Grundtarif, zvE {z} €. Zone ab 69.879 bis 277.825 €: 0,42 · zvE minus 11.135,63. Wie hoch ist die ESt? (auf volle Euro abrunden)","et":"Rechtsgrundlage: § 32a Abs. 1 S. 2 Nr. 4 EStG. 0,42 · {z} = {x} minus 11.135,63 = {st} €, abgerundet {a} €.","p":{"v":{"z":[100000,250000,1000]},"d":{"x":"z*42/100","st":"Math.round((z*42/100-11135.63)*100)/100"},"a":"Math.floor(z*42/100-11135.63)"}}]},
+{"kat":"Politik","title":"🟢 Einfach: Arbeitszeit, Pausen, Urlaub","questions":[{"frage":"Ausbildungsbeginn 01.08.2026, Probezeit 3 Monate. An welchem Tag endet die Probezeit? (§ 20 BBiG)","optionen":["31.10.2026","01.11.2026","30.09.2026"],"richtig":0,"erklaerung":"3 Monate ab 01.08. enden mit Ablauf des 31.10.2026. Die Probezeit darf 1 bis 4 Monate dauern."},{"frage":"Ein Jugendlicher arbeitet von 08:00 bis 16:30 Uhr mit 60 Minuten Pause. Wie viele Stunden Arbeitszeit sind das? (§ 8 JArbSchG)","antwort":7.5,"erklaerung":"8,5 Stunden Anwesenheit minus 1 Stunde Pause = 7,5 Stunden. Erlaubt sind höchstens 8 Stunden pro Tag.","ft":"Ein Jugendlicher arbeitet von {sh}:00 bis {e}:00 Uhr mit 60 Minuten Pause. Wie viele Stunden Arbeitszeit sind das? (§ 8 JArbSchG)","et":"Rechtsgrundlage: § 8 JArbSchG. {dd} Stunden Anwesenheit minus 1 Stunde Pause = {a} Stunden. Erlaubt sind höchstens 8 Stunden pro Tag.","p":{"v":{"s":[6,9,1],"e":[15,17,1]},"d":{"sh":"(s<10?\"0\":\"\")+s","dd":"e-s"},"a":"e-s-1","c":"e-s-1>=6&&e-s-1<=8"}},{"frage":"Ein Jugendlicher arbeitet mehr als 6 Stunden am Tag. Wie viele Minuten Pause stehen ihm mindestens zu? (§ 11 JArbSchG)","antwort":60,"erklaerung":"Mehr als 4,5 bis 6 Stunden: 30 Minuten. Mehr als 6 Stunden: 60 Minuten."},{"frage":"Ein Jugendlicher hat von Montag bis Donnerstag je 8 Stunden gearbeitet. Wie viele Stunden darf er am Freitag höchstens noch arbeiten? (§ 8 JArbSchG)","antwort":8,"erklaerung":"Höchstens 40 Stunden pro Woche: 40 − 32 = 8 Stunden.","ft":"Ein Jugendlicher hat von Montag bis Donnerstag je {h} Stunden gearbeitet. Wie viele Stunden Wochenarbeitszeit bleiben ihm bis zur Höchstgrenze von 40 Stunden? (§ 8 JArbSchG)","et":"Rechtsgrundlage: § 8 Abs. 1 JArbSchG. 40 minus 4 × {h} = {a} Stunden. Pro Tag sind aber höchstens 8 Stunden erlaubt.","p":{"v":{"h":[5,8,1]},"d":{},"a":"40-4*h"}},{"frage":"Der gesetzliche Mindesturlaub (BUrlG) sind 24 Werktage (Montag bis Samstag). Wie viele Urlaubstage sind das bei einer 5-Tage-Woche?","antwort":20,"erklaerung":"24 ÷ 6 × 5 = 20 Urlaubstage (§ 3 BUrlG).","ft":"Der gesetzliche Mindesturlaub (BUrlG) sind 24 Werktage (Montag bis Samstag). Wie viele Urlaubstage sind das bei einer {d}-Tage-Woche?","et":"Rechtsgrundlage: § 3 BUrlG. 24 ÷ 6 × {d} = {a} Urlaubstage.","p":{"v":{"d":[3,5,1]},"d":{},"a":"24*d/6"}}]},
+{"kat":"Politik","title":"🟡 Mittel: Urlaub umrechnen, Berufsschule","questions":[{"frage":"Ein Azubi ist zu Beginn des Kalenderjahres 16 Jahre alt (noch nicht 17) und arbeitet 5 Tage pro Woche. Wie viele Urlaubstage hat er? (§ 19 JArbSchG, ab 0,5 aufrunden)","antwort":23,"erklaerung":"27 Werktage ÷ 6 × 5 = 22,5, aufgerundet 23 Tage.","ft":"Ein Azubi ist zu Beginn des Kalenderjahres {al} und arbeitet {d} Tage pro Woche. Wie viele Urlaubstage hat er? (§ 19 JArbSchG, ab 0,5 aufrunden)","et":"Rechtsgrundlage: § 19 JArbSchG. {w} Werktage ÷ 6 × {d} = {ex}, gerundet {a} Tage.","p":{"v":{"i":[0,2,1],"d":[3,5,1]},"d":{"w":"[30,27,25][i]","al":"[\"15 Jahre alt, noch nicht 16\",\"16 Jahre alt, noch nicht 17\",\"17 Jahre alt, noch nicht 18\"][i]","ex":"Math.round(w*d/6*100)/100"},"a":"Math.round(w*d/6)"}},{"frage":"Ein Arbeitnehmer arbeitet an 4 Tagen pro Woche. Wie viele Urlaubstage ergeben sich aus 24 Werktagen? (BUrlG)","antwort":16,"erklaerung":"24 ÷ 6 × 4 = 16 Tage.","ft":"Ein Arbeitnehmer arbeitet an {d} Tagen pro Woche. Wie viele Urlaubstage ergeben sich aus 24 Werktagen? (BUrlG)","et":"Rechtsgrundlage: § 3 BUrlG. 24 ÷ 6 × {d} = {a} Tage.","p":{"v":{"d":[2,5,1]},"d":{},"a":"24*d/6"}},{"frage":"Ein Arbeitsverhältnis beginnt am 01.09. Der Vollurlaub beträgt 20 Tage (5-Tage-Woche), die Wartezeit ist im laufenden Jahr nicht erfüllt. Wie viele Urlaubstage gibt es für das Restjahr? (§ 5 BUrlG, ab 0,5 aufrunden)","antwort":7,"erklaerung":"1/12 pro vollem Monat: 4/12 × 20 = 6,67, aufgerundet 7 Tage.","ft":"Ein Arbeitsverhältnis beginnt am 01.{mm}. Der Vollurlaub beträgt {vu} Tage (5-Tage-Woche), die Wartezeit ist im laufenden Jahr nicht erfüllt. Wie viele Urlaubstage gibt es für das Restjahr? (§ 5 BUrlG, ab 0,5 aufrunden)","et":"Rechtsgrundlage: § 5 Abs. 1 BUrlG. 1/12 pro vollem Monat: {m}/12 × {vu} = {ex}, gerundet {a} Tage.","p":{"v":{"m":[2,5,1],"vu":[20,30,5]},"d":{"mm":"(\"0\"+(13-m)).slice(-2)","ex":"Math.round(m*vu/12*100)/100"},"a":"Math.round(m*vu/12)"}},{"frage":"Ein Azubi hat eine 40-Stunden-Woche und einen Berufsschultag mit 6 Unterrichtsstunden, der mit 8 Stunden angerechnet wird. Wie viele Stunden muss er in dieser Woche höchstens im Betrieb arbeiten? (§ 9 JArbSchG)","antwort":32,"erklaerung":"40 − 8 = 32 Stunden im Betrieb.","ft":"Ein Azubi hat eine {w}-Stunden-Woche und einen Berufsschultag mit 6 Unterrichtsstunden, der mit 8 Stunden angerechnet wird. Wie viele Stunden muss er in dieser Woche höchstens im Betrieb arbeiten? (§ 9 JArbSchG)","et":"Rechtsgrundlage: § 9 JArbSchG. {w} minus 8 = {a} Stunden im Betrieb.","p":{"v":{"w":[35,40,1]},"d":{},"a":"w-8"}},{"frage":"Ein Jugendlicher arbeitet Montag und Dienstag je 8,5 Stunden, Mittwoch und Donnerstag je 8 Stunden. Wie viele Stunden darf er am Freitag höchstens noch arbeiten? (§ 8 JArbSchG)","antwort":7,"erklaerung":"Höchstens 40 Stunden pro Woche: 8,5 + 8,5 + 8 + 8 = 33, also 7 Stunden am Freitag.","ft":"Ein Jugendlicher arbeitet Montag und Dienstag je {x} Stunden, Mittwoch und Donnerstag je {y} Stunden. Wie viele Stunden Wochenarbeitszeit bleiben ihm bis zur Höchstgrenze von 40 Stunden? (§ 8 JArbSchG)","et":"Rechtsgrundlage: § 8 Abs. 1 JArbSchG. {x} + {x} + {y} + {y} = {s} Stunden, also 40 minus {s} = {a} Stunden. Pro Tag sind aber höchstens 8 Stunden erlaubt.","p":{"v":{"x":[6,8,1],"y":[5,8,1]},"d":{"s":"2*x+2*y"},"a":"40-s"}}]},
+{"kat":"Politik","title":"🔴 Schwer: Teilurlaub, Ruhezeit, Fristen","questions":[{"frage":"Eine Azubine (zu Jahresbeginn noch nicht 17) arbeitet an 4 Tagen pro Woche. Wie viele Urlaubstage hat sie im Jahr? (§ 19 JArbSchG)","antwort":18,"erklaerung":"27 Werktage ÷ 6 × 4 = 18 Tage.","ft":"Eine Azubine (zu Jahresbeginn {al}) arbeitet an {d} Tagen pro Woche. Wie viele Urlaubstage hat sie im Jahr? (§ 19 JArbSchG, ab 0,5 aufrunden)","et":"Rechtsgrundlage: § 19 JArbSchG. {w} Werktage ÷ 6 × {d} = {ex}, gerundet {a} Tage.","p":{"v":{"i":[0,2,1],"d":[3,5,1]},"d":{"w":"[30,27,25][i]","al":"[\"15 Jahre alt, noch nicht 16\",\"16 Jahre alt, noch nicht 17\",\"17 Jahre alt, noch nicht 18\"][i]","ex":"Math.round(w*d/6*100)/100"},"a":"Math.round(w*d/6)"}},{"frage":"Eine Azubine (zu Jahresbeginn noch nicht 17) beginnt am 01.09. und arbeitet 6 Tage pro Woche. Die Wartezeit ist nicht erfüllt. Wie viele Werktage Urlaub hat sie für das Restjahr? (§ 19 JArbSchG, § 5 BUrlG)","antwort":9,"erklaerung":"27 Werktage × 4/12 = 9 Werktage.","ft":"Eine Azubine (zu Jahresbeginn {al}) beginnt am 01.{mm} und arbeitet 6 Tage pro Woche. Die Wartezeit ist nicht erfüllt. Wie viele Werktage Urlaub hat sie für das Restjahr? (§ 19 JArbSchG, § 5 BUrlG, ab 0,5 aufrunden)","et":"Rechtsgrundlage: § 19 JArbSchG, § 5 BUrlG. {w} Werktage × {m}/12 = {ex}, gerundet {a} Werktage.","p":{"v":{"i":[0,2,1],"m":[2,5,1]},"d":{"w":"[30,27,25][i]","al":"[\"15 Jahre alt, noch nicht 16\",\"16 Jahre alt, noch nicht 17\",\"17 Jahre alt, noch nicht 18\"][i]","mm":"(\"0\"+(13-m)).slice(-2)","ex":"Math.round(w*m/12*100)/100"},"a":"Math.round(w*m/12)"}},{"frage":"Ein Jugendlicher beendet seine Arbeit um 17:30 Uhr. Ab wann darf er am nächsten Tag frühestens wieder arbeiten? (§ 13, § 14 JArbSchG)","optionen":["05:30 Uhr","06:00 Uhr","08:00 Uhr"],"richtig":1,"erklaerung":"12 Stunden Ruhezeit ergäben 05:30 Uhr, aber vor 06:00 Uhr darf ein Jugendlicher nicht arbeiten (Nachtruhe 20 bis 6 Uhr)."},{"frage":"Ausbildungsvergütung monatlich: 1. Jahr 1.050 €, 2. Jahr 1.150 €, 3. Jahr 1.250 €. Wie hoch ist die Vergütung über die gesamte Ausbildung? (in €)","antwort":41400,"erklaerung":"12 × (1.050 + 1.150 + 1.250) = 41.400 €. Die Vergütung muss mit jedem Ausbildungsjahr steigen (§ 17 BBiG).","ft":"Ausbildungsvergütung monatlich: 1. Jahr {y1} €, 2. Jahr {y2} €, 3. Jahr {y3} €. Wie hoch ist die Vergütung über die gesamte Ausbildung? (in €)","et":"Rechtsgrundlage: § 17 BBiG. 12 × ({y1} + {y2} + {y3}) = 12 × {sm} = {a} €. Die Vergütung muss mit jedem Ausbildungsjahr steigen.","p":{"v":{"y1":[900,1200,50],"s1":[50,100,50],"s2":[50,100,50]},"d":{"y2":"y1+s1","y3":"y2+s2","sm":"y1+y2+y3"},"a":"12*sm"}},{"frage":"Ein Azubi kündigt nach der Probezeit wegen Berufswechsel (Frist 4 Wochen, § 22 BBiG). Die Kündigung geht am Montag, 14.12.2026 zu. Wann endet das Ausbildungsverhältnis frühestens?","optionen":["11.01.2027","14.01.2027","31.12.2026"],"richtig":0,"erklaerung":"4 Wochen ab Montag 14.12. enden mit Ablauf des Montags 11.01.2027 (§ 188 BGB)."}]},
+{"kat":"DV","title":"1. Grundbegriffe: Datenschutz, Datensicherheit, Verschwiegenheit","questions":[{"frage":"Was schützt der Datenschutz?","optionen":["Die Person, deren Daten verarbeitet werden","Die Daten und die Technik","Die Kanzlei vor Konkurrenz"],"richtig":0,"erklaerung":"Datenschutz schützt natürliche Personen vor unzulässiger oder missbräuchlicher Verarbeitung ihrer Daten. Merkhilfe: Schutz der Person.","stufe":1},{"frage":"Was schützt die Datensicherheit?","optionen":["Daten, Programme, Geräte und IT-Systeme vor Verlust, Diebstahl, Manipulation und unbefugtem Zugriff","Nur die Person vor Werbung","Nur Papierakten im Schrank"],"richtig":0,"erklaerung":"Merkhilfe: Schutz der Daten und der Technik.","stufe":1},{"frage":"Welche Information ist personenbezogen?","optionen":["Die Steuer-ID eines Mandanten","Der allgemeine Steuersatz von 19 % USt","Das Kanzleilogo"],"richtig":0,"erklaerung":"Kennnummern wie Steuer-ID, Steuernummer, SV-Nummer, IBAN oder Mandantennummer sind zuordenbar. Steuersatz, Logo und Öffnungszeiten sind nicht personenbezogen.","stufe":1},{"frage":"Welche Angabe gehört zu den besonderen Kategorien (Art. 9 DSGVO)?","optionen":["Eine Arztrechnung als außergewöhnliche Belastung","Die private Telefonnummer","Das Bruttogehalt"],"richtig":0,"erklaerung":"Gesundheitsdaten (Arztrechnungen, AU-Bescheinigungen, Reha-Nachweise, Grad der Behinderung) und die Religionszugehörigkeit (Kirchensteuermerkmal) sind besonders sensibel. Dort ist höchste Vorsicht geboten.","stufe":1},{"frage":"Gilt die berufliche Verschwiegenheit auch für Auszubildende?","optionen":["Ja, auch für Auszubildende, und sie endet nicht mit dem Mandat oder der Ausbildung","Nein, nur für den Steuerberater","Ja, aber nur während der Ausbildung"],"richtig":0,"erklaerung":"§ 57 StBerG: Die Verschwiegenheit gilt für Mitarbeitende und Auszubildende, auch gegenüber nicht zuständigen Kollegen.","stufe":2},{"frage":"Ein Azubi erzählt beim Abendessen im Freundeskreis, welche Bäckerei Mandantin der Kanzlei ist. Darf er das?","optionen":["Nein, schon die Tatsache, dass jemand Mandant ist, ist geheim","Ja, solange er keine Steuerdaten nennt","Ja, wenn der Freund in einer anderen Stadt wohnt"],"richtig":0,"erklaerung":"Die Verschwiegenheit umfasst alles, was im Mandat bekannt wird, auch die Tatsache der Mandatsbeziehung.","stufe":2},{"frage":"Was bedeutet Datenintegrität?","optionen":["Daten sind über ihren gesamten Lebenszyklus korrekt, vollständig und widerspruchsfrei","Daten sind nur Berechtigten zugänglich","Daten sind bei Bedarf jederzeit nutzbar"],"richtig":0,"erklaerung":"Merkhilfe: Daten bleiben richtig. Die zweite Antwort beschreibt Vertraulichkeit, die dritte Verfügbarkeit.","stufe":2},{"frage":"Eine Belegsammlung lässt Rückschlüsse auf Krankheiten zu. Was gilt?","optionen":["Höchste Vorsicht, es sind besondere Kategorien nach Art. 9 DSGVO","Normale Behandlung wie jede andere Rechnung","Sie sind nicht personenbezogen, weil es nur Belege sind"],"richtig":0,"erklaerung":"Sobald Belege Rückschlüsse auf Krankheiten zulassen, ist höchste Vorsicht geboten. Der Datenschutz greift, sobald eine Information direkt oder indirekt einer Person zugeordnet werden kann.","stufe":3},{"frage":"Erklären Sie den Unterschied zwischen Datenschutz und Datensicherheit.","loesung":"Datenschutz schützt die Person vor unzulässiger oder missbräuchlicher Verarbeitung ihrer personenbezogenen Daten. Datensicherheit schützt Daten, Programme, Geräte und IT-Systeme vor Verlust, Diebstahl, Manipulation und unbefugtem Zugriff. Merkhilfe: Schutz der Person gegenüber Schutz der Daten und Technik.","karte":true,"stufe":2},{"frage":"Nennen Sie vier Beispiele für personenbezogene Daten aus einer Steuerkanzlei und zwei für besondere Kategorien.","loesung":"Personenbezogen zum Beispiel: Name und Privatanschrift, Steuer-ID oder Steuernummer, IBAN, Bruttogehalt oder Einkünfte, IP-Adresse beim Portal-Login. Besondere Kategorien (Art. 9): Gesundheitsdaten wie Arztrechnungen oder AU-Bescheinigungen und die Religionszugehörigkeit (Kirchensteuermerkmal).","karte":true,"stufe":3}]},
+{"kat":"DV","title":"2. Rechtsgrundlagen und Rollen","questions":[{"frage":"Welche Rechtsgrundlage trägt im Regelfall die Verarbeitung von Mandantendaten?","optionen":["Der Mandatsvertrag (Art. 6 Abs. 1 lit. b)","Immer die Einwilligung","Das Werbeinteresse der Kanzlei"],"richtig":0,"erklaerung":"Der Mandatsvertrag deckt die Verarbeitung für den vereinbarten Beratungszweck (Steuererklärung, Lohn, Buchhaltung).","stufe":1},{"frage":"Was bedeutet Verarbeiten im Datenschutz?","optionen":["Alles, was mit Daten geschieht: erheben, speichern, verändern, auslesen, übermitteln, löschen","Nur das Löschen von Daten","Nur das Speichern am Computer"],"richtig":0,"erklaerung":"Der Begriff ist weit: jeder Umgang mit personenbezogenen Daten.","stufe":1},{"frage":"Die Kanzlei übermittelt Daten an das Finanzamt. Welche Rechtsgrundlage passt?","optionen":["Gesetzliche Pflicht (Art. 6 Abs. 1 lit. c)","Einwilligung (Art. 6 Abs. 1 lit. a)","Eine Einwilligung ist hier immer Pflicht"],"richtig":0,"erklaerung":"Übermittlungen an Finanzamt oder Sozialversicherung beruhen auf gesetzlichen Pflichten.","stufe":1},{"frage":"Wer ist in einer Einzelkanzlei der Verantwortliche?","optionen":["Der Inhaber bzw. die Inhaberin","Der Softwareanbieter","Der Mandant"],"richtig":0,"erklaerung":"Der Verantwortliche entscheidet über Zwecke und Mittel der Verarbeitung, trägt die Verantwortung und muss die Einhaltung nachweisen.","stufe":2},{"frage":"Die Kanzlei nutzt DATEV. Welche Rolle hat DATEV?","optionen":["Auftragsverarbeiter, dafür ist ein AV-Vertrag nötig (Art. 28 DSGVO)","Verantwortlicher","Empfänger ohne weitere Pflichten"],"richtig":0,"erklaerung":"Auftragsverarbeiter verarbeiten im Auftrag und nach Weisung, zum Beispiel DATEV oder andere Softwareanbieter.","stufe":2},{"frage":"Die Kanzlei rechnet für eine Bäckerei die Löhne ab. Ist sie Auftragsverarbeiterin?","optionen":["Nein, Steuerberatung ist eigenverantwortlich und weisungsfrei, kein AV-Vertrag nötig","Ja, ein AV-Vertrag ist Pflicht","Ja, aber nur bei der Lohnabrechnung"],"richtig":0,"erklaerung":"Die Fachleistung wird eigenverantwortlich und weisungsfrei erbracht, auch bei der Lohnabrechnung. AV-Verträge gibt es nur mit weisungsgebundenen Dienstleistern.","stufe":2},{"frage":"Wann ist eine Einwilligung wirksam?","optionen":["Wenn sie freiwillig, informiert und eindeutig ist, und sie ist jederzeit widerruflich","Wenn der Mandant nicht widerspricht","Wenn sie im Mandatsvertrag mitläuft"],"richtig":0,"erklaerung":"Eine Einwilligung ist nicht automatisch die passende Grundlage.","stufe":2},{"frage":"Die Kanzlei will eine werbende E-Mail für ein kostenpflichtiges Zusatzpaket verschicken. Was ist grundsätzlich nötig?","optionen":["Eine vorherige Einwilligung","Nichts, der Mandatsvertrag reicht","Eine Meldung an die Aufsichtsbehörde"],"richtig":0,"erklaerung":"Eine steuerliche Mandanteninformation ist vom Mandat gedeckt, Werbung grundsätzlich nicht.","stufe":2},{"frage":"Die Kanzlei will Mandantenadressen an einen Versicherungsmakler weitergeben. Ist das zulässig?","optionen":["Nein, nicht ohne eigene Rechtsgrundlage","Ja, wenn der Makler dafür zahlt","Ja, die Mandanten sind ja Kunden der Kanzlei"],"richtig":0,"erklaerung":"Nutzung für fremde Zwecke ist ohne eigene Rechtsgrundlage unzulässig.","stufe":3},{"frage":"Die Kanzlei möchte Mandanten einen Geburtstagsgruß per Post schicken. Wann ist das möglich?","optionen":["Wenn es in den Datenschutzhinweisen erwähnt ist und das Widerspruchsrecht beachtet wird","Immer ohne Bedingungen","Nur mit einem schriftlichen Sondervertrag"],"richtig":0,"erklaerung":"Per Post ist es unter Voraussetzungen möglich. Bei E-Mail-Werbung gilt dagegen grundsätzlich die Einwilligung.","stufe":3},{"frage":"Erklären Sie die Rollen Verantwortlicher, Auftragsverarbeiter und Empfänger mit je einem Beispiel aus der Kanzlei.","loesung":"Verantwortlicher: entscheidet über Zwecke und Mittel der Verarbeitung (Inhaberin der Einzelkanzlei). Auftragsverarbeiter: verarbeitet im Auftrag und nach Weisung (DATEV oder Softwareanbieter), dafür ist ein AV-Vertrag nötig (Art. 28). Empfänger: Person oder Stelle, der Daten offengelegt werden (Finanzamt), das steht in den Datenschutzhinweisen.","karte":true,"stufe":3}]},
+{"kat":"DV","title":"3. Grundsätze der DSGVO (Art. 5)","questions":[{"frage":"In der Fristenliste stehen nur Name, Frist und Akte, keine privaten Handynummern. Welcher Grundsatz?","optionen":["Datenminimierung","Zweckbindung","Speicherbegrenzung"],"richtig":0,"erklaerung":"Datenminimierung: nur so viele Daten wie nötig.","stufe":1},{"frage":"Interessentendaten werden gelöscht, wenn kein Mandat zustande kommt. Welcher Grundsatz?","optionen":["Speicherbegrenzung","Richtigkeit","Datenminimierung"],"richtig":0,"erklaerung":"Speicherbegrenzung: nicht länger speichern als nötig.","stufe":1},{"frage":"Eine neue Anschrift eines Mandanten wird sofort eingepflegt. Welcher Grundsatz?","optionen":["Richtigkeit","Zweckbindung","Transparenz"],"richtig":0,"erklaerung":"Richtigkeit: Daten sind korrekt und aktuell.","stufe":1},{"frage":"Mandantenadressen werden nicht für fremde Werbung genutzt. Welcher Grundsatz?","optionen":["Zweckbindung","Datenminimierung","Rechenschaftspflicht"],"richtig":0,"erklaerung":"Zweckbindung: nur für den festgelegten Zweck.","stufe":2},{"frage":"Die Kanzlei gibt bei Mandatsbeginn Datenschutzhinweise aus. Welcher Grundsatz?","optionen":["Rechtmäßigkeit, Treu und Glauben, Transparenz","Integrität und Vertraulichkeit","Speicherbegrenzung"],"richtig":0,"erklaerung":"Transparenz: Rechtsgrundlage haben und offen informieren.","stufe":2},{"frage":"Clean Desk, Zugriffsrechte und Verschlüsselung gehören zu welchem Grundsatz?","optionen":["Integrität und Vertraulichkeit","Datenminimierung","Richtigkeit"],"richtig":0,"erklaerung":"Der Schutz erfolgt durch technische und organisatorische Maßnahmen (TOM).","stufe":2},{"frage":"Regeln, Schulungen und Dokumentation wie ein Kanzlei-Leitfaden dienen welchem Grundsatz?","optionen":["Rechenschaftspflicht (Art. 5 Abs. 2)","Zweckbindung","Speicherbegrenzung"],"richtig":0,"erklaerung":"Die Kanzlei muss die Einhaltung nachweisen können.","stufe":2},{"frage":"Ein Kollege trägt in die Fristenliste ein: Mandant ist schwierig und zahlt schlecht. Welcher Grundsatz wird verletzt?","optionen":["Datenminimierung, denn wertende Kommentare gehören nicht hinein","Richtigkeit","Speicherbegrenzung"],"richtig":0,"erklaerung":"Wertende Kommentare und private Handynummern gehören nicht in die Fristenliste.","stufe":3},{"frage":"Nennen Sie fünf Grundsätze nach Art. 5 DSGVO und je ein Beispiel aus der Kanzlei.","loesung":"Zum Beispiel: Transparenz (Datenschutzhinweise bei Mandatsbeginn), Zweckbindung (keine Adressen für fremde Werbung), Datenminimierung (keine Handynummern in der Fristenliste), Richtigkeit (neue Anschrift sofort einpflegen), Speicherbegrenzung (Interessentendaten löschen), Integrität und Vertraulichkeit (Clean Desk, Zugriffsrechte, Verschlüsselung), Rechenschaftspflicht (Leitfaden, Schulungen, Dokumentation).","karte":true,"stufe":3}]},
+{"kat":"DV","title":"4. Datensicherheit: TOM, Schutzziele, Kontrollarten","questions":[{"frage":"Ist die Zwei-Faktor-Authentifizierung eine technische (T) oder organisatorische (O) Maßnahme?","optionen":["Technisch (T)","Organisatorisch (O)"],"richtig":0,"erklaerung":"Technik schützt durch Technik, Organisation durch Regeln.","stufe":1},{"frage":"Ist die Clean-Desk-Regel eine technische (T) oder organisatorische (O) Maßnahme?","optionen":["Organisatorisch (O)","Technisch (T)"],"richtig":0,"erklaerung":"Eine Regel ist eine organisatorische Maßnahme.","stufe":1},{"frage":"Welche Frage gehört zur Zutrittskontrolle?","optionen":["Wer darf in welche Räume?","Wer darf sich an Systemen anmelden?","Wer darf welche Daten sehen?"],"richtig":0,"erklaerung":"Beispiel: Serverraum abgeschlossen.","stufe":1},{"frage":"Zutritt ist die Tür, Zugang ist der Login. Was ist Zugriff?","optionen":["Die Datei, also der Zugriff auf Daten im System","Der Raum","Das Passwort"],"richtig":0,"erklaerung":"Eselsbrücke: Zutritt = Tür, Zugang = Login, Zugriff = Datei.","stufe":1},{"frage":"Ein Backup ist eine technische oder organisatorische Maßnahme?","optionen":["Technisch (T)","Organisatorisch (O)"],"richtig":0,"erklaerung":"Das Backup ist technisch, das Backup- und Notfallkonzept dazu organisatorisch.","stufe":2},{"frage":"Persönlicher Login mit Zwei-Faktor-Authentifizierung: Welche Kontrollart?","optionen":["Zugangskontrolle","Zutrittskontrolle","Zugriffskontrolle"],"richtig":0,"erklaerung":"Zugang = Anmeldung am System.","stufe":2},{"frage":"Ein Azubi sieht nur seine eigenen Mandate. Welche Kontrollart?","optionen":["Zugriffskontrolle","Zugangskontrolle","Weitergabekontrolle"],"richtig":0,"erklaerung":"Zugriff = welche Daten darf jemand sehen oder bearbeiten.","stufe":2},{"frage":"Verschlüsselte E-Mails und das Mandantenportal: Welche Kontrollart?","optionen":["Weitergabekontrolle","Trennungskontrolle","Eingabekontrolle"],"richtig":0,"erklaerung":"Die Weitergabekontrolle fragt, wie Daten sicher übermittelt werden.","stufe":2},{"frage":"Getrennte Mandantenordner: Welche Kontrollart?","optionen":["Trennungskontrolle","Verfügbarkeitskontrolle","Zutrittskontrolle"],"richtig":0,"erklaerung":"Daten verschiedener Mandate bleiben getrennt.","stufe":2},{"frage":"Ein Backup stellt sicher, dass Daten bei Bedarf nutzbar sind. Welches Schutzziel?","optionen":["Verfügbarkeit","Vertraulichkeit","Integrität"],"richtig":0,"erklaerung":"Art. 32 DSGVO: Vertraulichkeit, Integrität, Verfügbarkeit, dazu Belastbarkeit, Wiederherstellbarkeit und Überprüfung.","stufe":2},{"frage":"Was bedeutet das Need-to-know-Prinzip?","optionen":["Beschäftigte greifen nur auf die Daten zu, die sie für ihre konkrete Aufgabe benötigen","Alle Beschäftigten dürfen alle Daten sehen","Nur die Kanzleileitung darf Daten sehen"],"richtig":0,"erklaerung":"Merksatz: Technik und Regeln gehören immer zusammen, eine Kanzlei braucht T und O.","stufe":2},{"frage":"Ein Mandant bringt einen USB-Stick mit Belegen mit. Was ist richtig?","optionen":["Nicht direkt öffnen: Virenprüfung auf einem gesicherten Prüf-PC, USB-Regelung, besser Übermittlung über das Portal","Sofort am Arbeitsplatz-PC öffnen","Nie Daten von Mandanten annehmen"],"richtig":0,"erklaerung":"Risiko: Schadsoftware und unkontrollierte Datenübertragung. Schutzziele: Integrität und Verfügbarkeit.","stufe":3},{"frage":"Ein Passwort klebt unter der Tastatur. Welche Maßnahmen passen?","optionen":["Passwort ändern, Zwei-Faktor-Authentifizierung, Passwortregel und Schulung, Verbot von Passwortnotizen am Arbeitsplatz","Den Zettel besser verstecken","Den Bildschirm größer stellen"],"richtig":0,"erklaerung":"Risiko: unbefugte Anmeldung unter fremdem Namen. Schutzziele: Vertraulichkeit und Integrität.","stufe":3},{"frage":"Fallkarte: Eine Mitarbeiterin arbeitet im Homeoffice am privaten Laptop. Nennen Sie Risiko, Schutzziele und je zwei technische und organisatorische Maßnahmen.","loesung":"Risiko: Zugriff durch Familienmitglieder, unsicheres Gerät, Schadsoftware. Schutzziele: Vertraulichkeit, Integrität, Verfügbarkeit. Technisch: Kanzleigerät, VPN, Zwei-Faktor-Authentifizierung, Geräteverschlüsselung, Virenschutz. Organisatorisch: Homeoffice-Richtlinie, keine privaten Geräte, geschützter Arbeitsplatz zuhause.","karte":true,"stufe":3},{"frage":"Fallkarte: Eine Mitarbeiterin scheidet aus der Kanzlei aus. Nennen Sie Risiko und passende Maßnahmen.","loesung":"Risiko: ehemalige Beschäftigte können weiter auf Daten zugreifen. Schutzziel: Vertraulichkeit. Technisch: Benutzerkonto deaktivieren, Cloud-Zugänge entziehen, Passwörter ändern. Organisatorisch: Austrittsprozess mit Checkliste, Verantwortlichkeit festlegen.","karte":true,"stufe":3}]},
+{"kat":"DV","title":"5. Betroffenenrechte und Auskunftsanfrage","questions":[{"frage":"Die IBAN eines Mandanten stimmt nicht mehr. Welches Recht macht er geltend?","optionen":["Berichtigung (Art. 16)","Löschung (Art. 17)","Einschränkung (Art. 18)"],"richtig":0,"erklaerung":"Falsche Daten korrigieren lassen.","stufe":1},{"frage":"Ein Mandant will keine Werbepost mehr. Welches Recht?","optionen":["Widerspruch (Art. 21)","Auskunft (Art. 15)","Datenübertragbarkeit (Art. 20)"],"richtig":0,"erklaerung":"Bei Werbung gilt der Widerspruch immer.","stufe":1},{"frage":"Jemand fragt: Was haben Sie über mich gespeichert? Welches Recht?","optionen":["Auskunft (Art. 15)","Berichtigung (Art. 16)","Löschung (Art. 17)"],"richtig":0,"erklaerung":"Die Person erfährt, ob und welche Daten verarbeitet werden, und erhält eine Kopie.","stufe":1},{"frage":"Eine bestrittene Angabe soll bis zur Klärung nur noch gespeichert, aber nicht genutzt werden. Welches Recht?","optionen":["Einschränkung der Verarbeitung (Art. 18)","Löschung (Art. 17)","Berichtigung (Art. 16)"],"richtig":0,"erklaerung":"Daten sperren lassen.","stufe":2},{"frage":"Bei einem Kanzleiwechsel will der Mandant seine Daten maschinenlesbar mitnehmen. Welches Recht?","optionen":["Datenübertragbarkeit (Art. 20)","Auskunft (Art. 15)","Widerspruch (Art. 21)"],"richtig":0,"erklaerung":"Selbst bereitgestellte Daten maschinenlesbar erhalten.","stufe":2},{"frage":"Eine Anfrage blieb unbeantwortet. Wo kann sich die Person beschweren?","optionen":["Bei der Aufsichtsbehörde, in NRW die LDI NRW (Art. 77)","Beim Finanzamt","Bei der Steuerberaterkammer"],"richtig":0,"erklaerung":"Beschwerderecht bei der Aufsichtsbehörde.","stufe":2},{"frage":"Wie schnell muss eine Auskunft erteilt werden?","optionen":["Unverzüglich, spätestens einen Monat nach Eingang","Innerhalb von 14 Tagen","Innerhalb von drei Monaten ohne Begründung"],"richtig":0,"erklaerung":"Art. 12 Abs. 3 DSGVO. Die Auskunft ist grundsätzlich kostenlos.","stufe":2},{"frage":"Wie kann die Frist für die Auskunft verlängert werden?","optionen":["Um bis zu zwei weitere Monate, mit Information samt Begründung innerhalb des ersten Monats","Um sechs Monate ohne Begründung","Gar nicht"],"richtig":0,"erklaerung":"Die Person muss innerhalb des ersten Monats informiert werden.","stufe":2},{"frage":"Wie viele Monate dauert die Auskunftsfrist insgesamt höchstens, wenn sie wirksam verlängert wird?","antwort":3,"erklaerung":"Ein Monat Regelfrist plus bis zu zwei weitere Monate ergeben höchstens drei Monate.","stufe":2},{"frage":"Frau Becker ruft an und will sofort wissen, welche Daten gespeichert sind. Was tust du?","optionen":["Anfrage freundlich aufnehmen, dokumentieren, an die Berufsträgerin weiterleiten, keine Sofortauskunft","Alles am Telefon vorlesen","Das Gespräch beenden"],"richtig":0,"erklaerung":"Keine Sofortauskunft am Telefon, denn die Identität ist unklar.","stufe":2},{"frage":"Wie wird bei einer Auskunftsanfrage die Identität geprüft?","optionen":["Rückruf über die gespeicherte Nummer oder Bestätigung über bekannte E-Mail oder Post","Die Stimme am Telefon genügt","Man lässt sich den Ausweis vollständig kopieren und speichert ihn"],"richtig":0,"erklaerung":"Eine Ausweiskopie nur geschwärzt und kurz aufbewahren (Datenminimierung).","stufe":3},{"frage":"Der Ehemann von Frau Becker ruft an und will ihre Daten. Was gilt?","optionen":["Keine Auskunft ohne Vollmacht oder ausdrückliche Berechtigung, auch bei gemeinsamer Veranlagung","Auskunft, weil sie gemeinsam veranlagt werden","Auskunft, wenn er die Steuernummer kennt"],"richtig":0,"erklaerung":"Die Daten der Ehefrau sind ihre eigenen personenbezogenen Daten.","stufe":3},{"frage":"Eine Mandantin verlangt die sofortige vollständige Löschung. Was gilt?","optionen":["Nicht sofort bei gesetzlichen Aufbewahrungspflichten: Die Daten werden gesperrt und nach Fristablauf gelöscht","Immer sofort löschen","Löschen ist nie möglich"],"richtig":0,"erklaerung":"Daten ohne Aufbewahrungspflicht, zum Beispiel Newsletter-Verteiler oder Geburtstagsliste, werden gelöscht.","stufe":3},{"frage":"Wann gibt es keine oder nur eine eingeschränkte Auskunft?","optionen":["Wenn die Identität unklar bleibt, Rechte Dritter verletzt würden oder eine gesetzliche Geheimhaltungspflicht besteht","Wenn der Anfragende unfreundlich ist","Wenn die Kanzlei gerade viel zu tun hat"],"richtig":0,"erklaerung":"Das sind die drei Gründe aus dem Lernzettel.","stufe":3},{"frage":"Nennen Sie die Schritte beim Bearbeiten einer Auskunftsanfrage.","loesung":"1. freundlich entgegennehmen, keine Sofortauskunft am Telefon. 2. Anfrage dokumentieren und an die Berufsträgerin weiterleiten. 3. Frist notieren. 4. Identität prüfen (Rückruf über gespeicherte Nummer, Bestätigung über bekannte E-Mail oder Post). 5. Daten zusammenstellen, Daten Dritter und Verschwiegenheit prüfen. 6. Über einen sicheren Weg übermitteln (Post, Portal, verschlüsselte E-Mail). 7. Abschluss dokumentieren.","karte":true,"stufe":3},{"frage":"Warum gibt es am Telefon keine Sofortauskunft, auch nicht bei einer bekannten Mandantin?","loesung":"Die Identität ist nicht sicher prüfbar, Dritte können mithören, es droht die Offenlegung sensibler Daten und von Daten Dritter, die Verschwiegenheit muss gewahrt werden und es gibt keine Dokumentation. Deshalb: erst prüfen, dann antworten, über einen sicheren Weg.","karte":true,"stufe":3}]},
+{"kat":"DV","title":"6. Datenschutzverletzung und Ampel","questions":[{"frage":"Was ist eine Datenschutzverletzung (Art. 4 Nr. 12)?","optionen":["Eine Verletzung der Sicherheit, durch die personenbezogene Daten vernichtet, verloren, verändert oder unbefugt offengelegt oder zugänglich gemacht werden","Jede Störung am Computer","Nur ein Hackerangriff von außen"],"richtig":0,"erklaerung":"Stufen: Sicherheitsvorfall, Datenschutzverletzung (personenbezogene Daten betroffen), meldepflichtig (voraussichtlich Risiko).","stufe":1},{"frage":"Du bemerkst als Azubi eine Datenpanne. Was ist richtig?","optionen":["Sofort intern melden, nichts vertuschen oder löschen, nicht allein entscheiden","Erst selbst beheben und abwarten","Nichts sagen, um keinen Ärger zu bekommen"],"richtig":0,"erklaerung":"Melden statt verschweigen!","stufe":1},{"frage":"Binnen wie vielen Stunden soll die Meldung an die Aufsichtsbehörde möglichst erfolgen?","antwort":72,"erklaerung":"Art. 33 DSGVO: möglichst binnen 72 Stunden nach Bekanntwerden.","stufe":1},{"frage":"Ab wann laufen die 72 Stunden?","optionen":["Ab Bekanntwerden bei der Kanzlei mit hinreichender Gewissheit","Ab dem Vorfall","Ab der Mitteilung der Behörde"],"richtig":0,"erklaerung":"Deshalb sofort intern melden, damit keine Zeit verloren geht.","stufe":2},{"frage":"Wer erhält die Meldung nach Art. 33, wer die Benachrichtigung nach Art. 34?","optionen":["Meldung: Aufsichtsbehörde (LDI NRW). Benachrichtigung: die Betroffenen, nur bei hohem Risiko","Meldung: die Betroffenen. Benachrichtigung: die Aufsichtsbehörde","Beides geht an die Betroffenen"],"richtig":0,"erklaerung":"Meldung ist nicht gleich Benachrichtigung.","stufe":2},{"frage":"Was bedeutet die Ampel GRÜN?","optionen":["Voraussichtlich kein Risiko, nur dokumentieren","Risiko, Meldung binnen 72 Stunden","Hohes Risiko, Meldung und Benachrichtigung"],"richtig":0,"erklaerung":"Beispiel: verschlüsselter USB-Stick mit sicherem Passwort verloren, Daten liegen auf dem Server.","stufe":2},{"frage":"Was bedeutet die Ampel GELB?","optionen":["Dokumentieren und Meldung binnen 72 Stunden","Nur dokumentieren","Dokumentieren, Meldung und Benachrichtigung der Betroffenen"],"richtig":0,"erklaerung":"Beispiel: Papierliste mit Namen und Anschriften im Altpapier.","stufe":2},{"frage":"Was bedeutet die Ampel ROT?","optionen":["Dokumentieren, Meldung und Benachrichtigung der Betroffenen","Nur dokumentieren","Nur die Meldung an die Behörde"],"richtig":0,"erklaerung":"Beispiele: unverschlüsseltes Notebook mit Steuererklärungen gestohlen, Fehlversand mit Gesundheitsdaten.","stufe":2},{"frage":"Muss eine Verletzung ohne Meldepflicht dokumentiert werden?","optionen":["Ja, jede Verletzung (Art. 33 Abs. 5)","Nein","Nur bei der Ampel ROT"],"richtig":0,"erklaerung":"So kann die Kanzlei nachweisen, dass sie richtig entschieden hat.","stufe":2},{"frage":"Wer macht sich nach § 203 StGB strafbar?","optionen":["Wer Mandantengeheimnisse vorsätzlich unbefugt offenbart, auch Auszubildende","Nur der Steuerberater","Nur wer Daten verkauft"],"richtig":0,"erklaerung":"Eine Datenpanne berührt oft auch die Verschwiegenheit (§ 57 StBerG).","stufe":2},{"frage":"Ein unverschlüsselter Steuerentwurf mit Gesundheitsdaten geht per Fehlversand an einen fremden Mandanten. Ampel?","optionen":["ROT","GELB","GRÜN"],"richtig":0,"erklaerung":"Besondere Kategorien, Finanz- und Identifikationsdaten, Daten tatsächlich beim Empfänger: hohes Risiko.","stufe":3},{"frage":"Ein Notebook mit verschlüsselter Festplatte, sicherem Passwort und gesperrten Zugängen geht verloren, die Daten liegen auf dem Server. Ampel?","optionen":["GRÜN, voraussichtlich kein Risiko, aber dokumentieren","ROT","GELB"],"richtig":0,"erklaerung":"Behandle den Fall vorsorglich als Datenschutzvorfall und prüfe dann das Risiko.","stufe":3},{"frage":"Das Notebook ist verschlüsselt, aber der Zettel mit Passwort und PIN liegt dabei. Was gilt?","optionen":["Die Verschlüsselung ist wertlos, Einstufung GELB bis ROT","Weiterhin GRÜN","Keine Dokumentation nötig"],"richtig":0,"erklaerung":"Verschlüsselt ist nur dann geschützt, wenn das Passwort sicher ist.","stufe":3},{"frage":"Nach welchen Kriterien wird das Risiko bewertet?","optionen":["Art der Daten, Menge, Schutz (verschlüsselt?), Empfänger, mögliche Folgen, Schadensbegrenzung","Nur nach der Uhrzeit des Vorfalls","Nur nach dem Verursacher"],"richtig":0,"erklaerung":"Diese Kriterien stehen im Lernzettel.","stufe":3},{"frage":"Eine E-Mail ging an den falschen Empfänger. Welche Sofortmaßnahme passt?","optionen":["E-Mail-Rückruf versuchen, Empfänger um Löschung und schriftliche Bestätigung bitten","Nichts tun","Die E-Mail an alle Mandanten schicken"],"richtig":0,"erklaerung":"Dazu die Kanzleileitung informieren.","stufe":3},{"frage":"Ein Dienstgerät wurde verloren oder gestohlen. Welche Sofortmaßnahme passt?","optionen":["Zugänge (VPN, DATEV, E-Mail) sperren, Passwörter ändern, ggf. Fernlöschung, Fundbüro oder Polizei","Abwarten, ob es auftaucht","Das Gerät als Privatgerät melden"],"richtig":0,"erklaerung":"Zeit ist entscheidend.","stufe":3},{"frage":"Jemand hat durch Phishing Zugangsdaten preisgegeben. Welche Sofortmaßnahme passt?","optionen":["Passwort sofort ändern, Konto sperren, IT informieren, Zugriffe prüfen","Die Mail löschen und nichts sagen","Warten, ob etwas passiert"],"richtig":0,"erklaerung":"Nichts vertuschen, sofort intern melden.","stufe":3},{"frage":"Warum sollst du eine Datenpanne sofort intern melden, auch wenn du dich schämst?","loesung":"Die 72-Stunden-Frist beginnt, sobald die Kanzlei sicher von der Verletzung weiß. Je schneller die Kanzleileitung Bescheid weiß, desto mehr Zeit bleibt für Schadensbegrenzung (zum Beispiel Empfänger um Löschung bitten) und Meldung. Melden wird nicht bestraft, Verschweigen schon. Die Entscheidung über die Meldung trifft die Kanzleileitung, nicht der Azubi.","karte":true,"stufe":2},{"frage":"Erklären Sie den Unterschied zwischen Meldung und Benachrichtigung.","loesung":"Meldung (Art. 33): geht an die Aufsichtsbehörde (LDI NRW), wenn voraussichtlich ein Risiko besteht, möglichst binnen 72 Stunden. Benachrichtigung (Art. 34): geht an die betroffenen Personen, wenn voraussichtlich ein hohes Risiko besteht, unverzüglich. Dokumentiert wird jede Verletzung (Art. 33 Abs. 5), auch ohne Meldung.","karte":true,"stufe":3},{"frage":"Ein Kanzlei-Notebook mit verschlüsselter Festplatte wird im Zug vergessen. Wie bewerten Sie den Fall und was tun Sie?","loesung":"Zuerst ein Sicherheitsvorfall, vorsorglich als Datenschutzvorfall prüfen. Sofort intern melden. Bei wirksamer Verschlüsselung, sicherem Passwort, gesperrten Zugängen und Daten auf dem Server voraussichtlich kein Risiko: GRÜN, keine Meldung, aber intern dokumentieren. Anders, wenn Passwort und PIN auf einem Zettel dabei liegen: dann GELB bis ROT mit möglicher Meldung binnen 72 Stunden.","karte":true,"stufe":3}]},
+{"kat":"DV","title":"7. Kanzlei-Leitfaden und typische Stolperfallen","questions":[{"frage":"Du verlässt deinen Arbeitsplatz. Was verlangt der Leitfaden?","optionen":["Bildschirm sperren und keine Unterlagen liegen lassen","Den Bildschirm anlassen","Nur die Tür schließen"],"richtig":0,"erklaerung":"Leitfaden-Regel 4: TOM, Clean Desk.","stufe":1},{"frage":"Wie gehst du mit einem fremden USB-Stick um?","optionen":["Nicht ohne Freigabe öffnen","Sofort anstecken","An Kollegen weitergeben"],"richtig":0,"erklaerung":"Leitfaden-Regel 10.","stufe":1},{"frage":"Wie gehst du mit Passwörtern um?","optionen":["Nie sichtbar notieren und nie weitergeben","Auf einem Zettel am Monitor","Im Teamchat teilen"],"richtig":0,"erklaerung":"Leitfaden-Regel 5.","stufe":1},{"frage":"Stolperfalle: Datenschutz heißt Schutz der Daten. Was ist richtig?","optionen":["Datenschutz schützt die Person, Datensicherheit die Daten und die Technik","Datenschutz schützt nur Papierakten","Das stimmt so"],"richtig":0,"erklaerung":"Typische Verwechslung aus dem Lernzettel.","stufe":2},{"frage":"Stolperfalle: Die 72 Stunden laufen ab dem Vorfall. Was ist richtig?","optionen":["Sie laufen ab Bekanntwerden bei der Kanzlei, deshalb sofort intern melden","Sie laufen ab dem Vorfall","Sie laufen ab der Meldung"],"richtig":0,"erklaerung":"Sofort intern melden, damit keine Zeit verloren geht.","stufe":2},{"frage":"Stolperfalle: Verschlüsselt heißt immer GRÜN. Was ist richtig?","optionen":["Nur wenn das Passwort sicher ist, ein Zettel beim Gerät macht die Verschlüsselung wertlos","Das stimmt immer","Verschlüsselung spielt keine Rolle"],"richtig":0,"erklaerung":"Liegt der PIN- oder Passwortzettel beim Gerät, ist die Verschlüsselung wertlos.","stufe":2},{"frage":"Stolperfalle: Bei einer bekannten Stimme am Telefon darf man Auskunft geben. Was ist richtig?","optionen":["Keine Sofortauskunft am Telefon, Identität prüfen, Antwort über einen sicheren Weg","Ja, die Stimme genügt","Ja, wenn die Steuer-ID genannt wird"],"richtig":0,"erklaerung":"Leitfaden-Regel 8.","stufe":2},{"frage":"Wie versendest du sensible Daten?","optionen":["Nur über freigegebene sichere Wege und mit geprüfter Empfängeradresse","Per privatem Messenger","Per unverschlüsselter E-Mail, wenn es eilt"],"richtig":0,"erklaerung":"Leitfaden-Regel 7, Weitergabekontrolle.","stufe":2},{"frage":"Leitfaden-Regel: Ich greife nur auf Mandate zu, die ich bearbeiten soll. Welches Prinzip?","optionen":["Need-to-know","Weitergabekontrolle","Rechenschaftspflicht"],"richtig":0,"erklaerung":"Regel 6.","stufe":3},{"frage":"Leitfaden-Regel: Ich spreche über Mandatsinformationen nur mit Personen, die sie für ihre Aufgabe brauchen. Welches Thema?","optionen":["Verschwiegenheit","Zweckbindung","Datenminimierung"],"richtig":0,"erklaerung":"Regel 1, auch nicht im Freundeskreis.","stufe":3},{"frage":"Nennen Sie fünf Regeln aus dem Kanzlei-Leitfaden in eigenen Worten.","loesung":"Zum Beispiel: Über Mandate spreche ich nur mit Personen, die sie für ihre Aufgabe brauchen. Mandantendaten nutze ich nur für den Mandatszweck. Ich erfasse nur nötige Daten und halte sie aktuell. Beim Verlassen des Arbeitsplatzes sperre ich den Bildschirm und lasse nichts liegen. Passwörter notiere ich nicht sichtbar und gebe sie nie weiter. Sensible Daten sende ich nur über sichere Wege. Bei Auskunftsanfragen gebe ich keine Sofortauskunft. Eine Datenpanne melde ich sofort intern.","karte":true,"stufe":3},{"frage":"Sie bemerken, dass Sie eine Mail mit Mandantendaten an den falschen Empfänger geschickt haben. Wie verhalten Sie sich?","loesung":"Sofort intern melden (Ausbilderin, Berufsträgerin oder Datenschutzbeauftragte), nichts vertuschen und nichts allein entscheiden. Die Kanzleileitung versucht den E-Mail-Rückruf und bittet den Empfänger um Löschung und schriftliche Bestätigung, bewertet das Risiko (Ampel) und entscheidet über Meldung und Benachrichtigung. Der Vorfall wird dokumentiert.","karte":true,"stufe":3}]}
+];
+const KAT_LABEL={UStG:"🧾 UStG",EStG:"📑 EStG",Politik:"🏛️ Politik und Gesellschaft",DV:"💻 Datenverarbeitung","Eigene Lektionen":"✏️ Eigene Lektionen"};
+const STUFE={1:"🟢 Leicht",2:"🟡 Mittel",3:"🔴 Schwer"};
+const DAYS=[0,1,3,7,14];
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let mine=load('steuerlingo_lessons',[]);
+if(!Array.isArray(mine))mine=[];
+mine=cleanLessons(mine.filter(l=>l&&!/^Beispiel:/.test(l.title)));
+let xp=parseInt(load('steuerlingo_xp',0),10)||0;
+let stats=load('steuerlingo_stats',{});
+let openKat=load('steuerlingo_open',{UStG:true});
+let dates=load('steuerlingo_dates',{});
+if(!dates||typeof dates!=='object'||Array.isArray(dates))dates={};
+Object.keys(dates).forEach(k=>{if(k.includes('|'))delete dates[k]});
+const lastOrd={};
+let heartsOn=load('steuerlingo_hearts',false)===true;
+let hearts=3,queue=[],qi=0,answered=false,correctCount=0,total=0;
+const $=id=>document.getElementById(id);
+const views=['home-view','quiz-view','add-view','result-view','analyse-view','exam-setup','exam-view','exam-result','para-view','ueben-view'];
+function showView(id){
+  views.forEach(v=>$(v).classList.toggle('hidden',v!==id));
+  $('tabbar').classList.toggle('hidden',!['home-view','analyse-view','ueben-view'].includes(id));
+  $('tab-home').classList.toggle('active',id!=='analyse-view'&&id!=='ueben-view');$('tab-ue').classList.toggle('active',id==='ueben-view');$('tab-an').classList.toggle('active',id==='analyse-view');
+  window.scrollTo(0,0);
+}
+function updateHeader(){$('xp-val').textContent=xp;const h=$('hearts-val');h.style.display=heartsOn?'':'none';h.textContent='❤️'.repeat(hearts)+'🤍'.repeat(3-hearts)}
+function setProgress(p){$('progress-fill').style.width=p+'%'}
+const fmt=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:2});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function rnd(a,b,st){return a+st*Math.floor(Math.random()*(Math.floor((b-a)/st)+1))}
+const fmtV=x=>typeof x==='number'?x.toLocaleString('de-DE',{maximumFractionDigits:4}):String(x);
+const fillT=(t,V)=>String(t).replace(/\{(\w+)\}/g,(m,k)=>(k in V)?fmtV(V[k]):m);
+function evalIn(V,ex){return new Function('V','with(V){return ('+ex+')}')(V)}
+function calcWith(p,V){
+  for(const k in p.d)V[k]=evalIn(V,p.d[k]);
+  if(p.c&&!evalIn(V,p.c))return null;
+  const r=evalIn(V,p.a);
+  return (typeof r==='number'&&isFinite(r))?r:null;
+}
+function instance(q){
+  const p=q.p;if(!p||!q.ft)return null;
+  try{
+    for(let t=0;t<80;t++){
+      const V={};for(const k in p.v)V[k]=rnd(p.v[k][0],p.v[k][1],p.v[k][2]);
+      let r=calcWith(p,V);
+      if(r===null||Math.abs(r-Math.round(r))>1e-9)continue;
+      r=Math.round(r);V.a=r;
+      return {frage:fillT(q.ft,V),antwort:r,erklaerung:fillT(q.et||'',V)};
+    }
+  }catch(e){}
+  return null;
+}
+function cleanLessons(ls){
+  return (Array.isArray(ls)?ls:[]).map(l=>Object.assign({},l,{questions:(Array.isArray(l.questions)?l.questions:[]).map(q=>{const c=Object.assign({},q);delete c.p;delete c.ft;delete c.et;delete c.k;return c})}));
+}
+const todayISO=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
+function daysOf(t){if(!t)return[];if(Array.isArray(t.days))return t.days;return((t.r||0)>0||t.b>=1)?['alt']:[]}
+function started(q){return daysOf(stats[q.k||q.frage]).length>=1}
+function ever(q){return daysOf(stats[q.k||q.frage]).length>=2}
+function ring(p,sz){const NS='http://www.w3.org/2000/svg',c=2*Math.PI*18;const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 44 44');s.setAttribute('width',sz||46);s.setAttribute('height',sz||46);s.style.flex='none';s.style.marginLeft='10px';
+const mk=(st,fg)=>{const k=document.createElementNS(NS,'circle');k.setAttribute('cx',22);k.setAttribute('cy',22);k.setAttribute('r',18);k.setAttribute('fill','none');k.style.stroke=st;k.setAttribute('stroke-width',5);k.setAttribute('transform','rotate(-90 22 22)');if(fg){k.setAttribute('stroke-dasharray',c);k.setAttribute('stroke-dashoffset',c*(1-p));k.setAttribute('stroke-linecap','round')}return k};
+s.appendChild(mk('var(--bd)',false));if(p>0)s.appendChild(mk('#58cc02',true));
+const t=document.createElementNS(NS,'text');t.setAttribute('x',22);t.setAttribute('y',26);t.setAttribute('text-anchor','middle');t.setAttribute('font-size','11');t.setAttribute('font-weight','700');t.style.fill='var(--tx)';t.textContent=p>=1?'✓':Math.round(p*100)+'%';s.appendChild(t);return s}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+function questionsOf(kat){const a=[];BUILTIN.filter(l=>l.kat===kat).concat(mine.filter(l=>(l.kat||'Eigene Lektionen')===kat)).forEach(l=>l.questions.forEach(q=>a.push(q)));return a}
+function dueList(kat){const now=Date.now();return questionsOf(kat).filter(q=>stats[q.frage]&&stats[q.frage].d<=now).sort((x,y)=>stats[x.frage].b-stats[y.frage].b||stats[x.frage].d-stats[y.frage].d)}
+
+function daysLeft(iso){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');if(!m)return null;
+  const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),d=new Date(+m[1],+m[2]-1,+m[3]);
+  return Math.round((d-t)/864e5);
+}
+function dateCtl(k,card){
+  const n=daysLeft(dates[k]),has=n!==null&&n>=0;
+  const b=el('button',has?'badge'+(n<7?' warn':''):'datebtn',has?(n===0?'⏳ Heute':'⏳ '+n+(n===1?' Tag':' Tage')):'📅');
+  b.title=has?'Klausurdatum ändern':'Klausurdatum setzen';
+  b.onclick=e=>{e.stopPropagation();toggleDatePanel(card,k)};
+  return b;
+}
+function toggleDatePanel(card,k){
+  const nx=card.nextElementSibling;
+  if(nx&&nx.classList.contains('datepanel')){nx.remove();return}
+  document.querySelectorAll('.datepanel').forEach(x=>x.remove());
+  const p=el('div','datepanel'),inp=document.createElement('input');
+  inp.type='date';inp.value=dates[k]||'';
+  const msg=el('div','error-text','Bitte ein heutiges oder zukünftiges Datum wählen.');msg.style.width='100%';
+  const ok=el('button','dpb go','Speichern');
+  ok.onclick=e=>{e.stopPropagation();const n=daysLeft(inp.value);if(n===null||n<0){msg.style.display='block';return}dates[k]=inp.value;save('steuerlingo_dates',dates);renderHome()};
+  const lb=el('div','ks','Klausurdatum '+k);lb.style.width='100%';lb.style.margin='0';p.append(lb,inp,ok);
+  if(dates[k]){const rm=el('button','dpb','Entfernen');rm.onclick=e=>{e.stopPropagation();delete dates[k];save('steuerlingo_dates',dates);renderHome()};p.appendChild(rm)}
+  const cn=el('button','dpb','✕');cn.onclick=e=>{e.stopPropagation();p.remove()};p.appendChild(cn);
+  p.appendChild(msg);
+  card.insertAdjacentElement('afterend',p);
+}
+function renderHome(){
+  hearts=3;updateHeader();setProgress(0);
+  const list=$('lessons-list');list.innerHTML='';
+  Object.keys(KAT_LABEL).forEach(kat=>{
+    const items=BUILTIN.filter(l=>l.kat===kat).map(l=>({l,i:-1})).concat(mine.map((l,i)=>({l,i})).filter(x=>(x.l.kat||'Eigene Lektionen')===kat));
+    if(!items.length)return;
+    const qs=questionsOf(kat),dn=qs.filter(q=>ever(q)).length;
+    const head=el('div','kathead'),kt=el('div','kt');
+    const knd=el('div','kn',KAT_LABEL[kat]);if(kat!=='Eigene Lektionen')knd.appendChild(dateCtl(kat,head));kt.appendChild(knd);
+    kt.appendChild(el('div','ks',dn+' von '+qs.length+' gemeistert · '+(openKat[kat]?'Themen ausblenden':'Themen anzeigen')));
+    head.appendChild(kt);head.appendChild(ring(qs.length?dn/qs.length:0,68));
+    head.onclick=()=>{openKat[kat]=!openKat[kat];save('steuerlingo_open',openKat);renderHome()};
+    list.appendChild(head);
+    if(!openKat[kat])return;
+    items.forEach(({l,i})=>{
+      const lv=[1,2,3].map(n=>({n,c:l.questions.filter(q=>q.stufe===n).length})).filter(x=>x.c);
+      const done=l.questions.filter(q=>ever(q)).length,pct=l.questions.length?done/l.questions.length:0;
+      const card=el('div','card lesson-card'+(lv.length?' lvcard':''));
+      const main=el('div','lesson-main');
+      main.appendChild(el('div','lesson-title',l.title));
+      main.appendChild(el('div','lesson-meta',done+' von '+l.questions.length+' gemeistert'+(lv.length?'':' · Tippen zum Starten')));
+      if(lv.length){
+        const row=el('div','lvrow');
+        lv.forEach(x=>{const b=el('button','lv',STUFE[x.n]+' · '+x.c);b.onclick=()=>startSession(l.title+' ('+STUFE[x.n]+')',l.questions.filter(q=>q.stufe===x.n));row.appendChild(b)});
+        main.appendChild(row);card.appendChild(main);
+      }else{main.onclick=()=>startSession(l.title,l.questions);card.appendChild(main)}
+      card.appendChild(ring(pct));
+      if(i>=0){const d=el('button','del-btn','✕');d.title='Löschen';d.onclick=()=>deleteLesson(i);card.appendChild(d)}
+      list.appendChild(card);
+    });
+  });
+}
+
+function startReview(kat){
+  const seen=questionsOf(kat).filter(q=>stats[q.frage]);if(!seen.length)return;
+  let pool=dueList(kat).slice(0,10);if(!pool.length)pool=shuffle(seen).slice(0,10);
+  startSession('🔁 Wiederholung '+kat,shuffle(pool));
+}
+
+function startSession(title,qs){
+  queue=qs.map(q=>Object.assign({},q));qi=0;hearts=3;correctCount=0;total=queue.length;
+  updateHeader();showView('quiz-view');$('quiz-lesson-title').textContent=title;showQuestion();
+}
+
+function showQuestion(){
+  answered=false;const q=queue[qi];
+  if(q.p){const k0=q.k||q.frage,inst=instance(q);if(inst){q.k=k0;q.frage=inst.frage;q.antwort=inst.antwort;q.erklaerung=inst.erklaerung}}
+  setProgress(qi/queue.length*100);
+  $('question-text').textContent=q.frage;
+  $('feedback-box').className='feedback';$('next-btn').classList.add('hidden');
+  const box=$('options-box');box.innerHTML='';
+  const skip=fn=>{const sk=el('button','btn btn-gray','Weiß ich nicht');sk.id='skip-btn';sk.style.marginTop='4px';sk.onclick=fn;return sk};
+  if(q.rg){
+    const inp=document.createElement('input');inp.type='text';inp.id='rg-in';inp.placeholder='z. B. § 12 Abs. 1 UStG';inp.autocomplete='off';inp.autocapitalize='none';
+    inp.onkeydown=e=>{if(e.key==='Enter')checkRG()};
+    const b=el('button','btn btn-green','Prüfen');b.id='check-btn';b.onclick=checkRG;
+    box.append(inp,b,skip(()=>{if(answered)return;answered=true;inp.disabled=true;b.disabled=true;dropSkip();finish(false,q,q.rg.exp,true)}));
+  }else if(q.karte){
+    const ta=document.createElement('textarea');ta.id='card-in';ta.rows=3;ta.placeholder='Deine Antwort (optional, kurz aufschreiben)';
+    const b=el('button','btn btn-green','Antwort anzeigen');b.id='check-btn';
+    b.onclick=()=>{
+      if(answered)return;answered=true;b.remove();ta.disabled=true;
+      const fb=$('feedback-box');fb.textContent='Musterantwort: '+q.loesung;fb.className='feedback ok';
+      const qq=Object.assign({},q,{erklaerung:'Musterantwort: '+q.loesung});
+      const row=el('div','lvrow'),y=el('button','btn btn-green','Gewusst'),n=el('button','btn btn-gray','Nicht gewusst');
+      n.style.marginTop='0';
+      y.onclick=()=>{y.disabled=n.disabled=true;finish(true,qq,null)};
+      n.onclick=()=>{y.disabled=n.disabled=true;finish(false,qq,null)};
+      row.append(y,n);box.appendChild(row);
+    };
+    box.append(ta,b);
+  }else if(q.antwort!==undefined){
+    const inp=document.createElement('input');inp.type='text';inp.id='num-in';if(q.antwort>=0)inp.setAttribute('inputmode','decimal');inp.setAttribute('enterkeyhint','done');
+    inp.placeholder='Antwort eingeben';inp.autocomplete='off';
+    inp.onkeydown=e=>{if(e.key==='Enter')checkNum()};
+    const b=el('button','btn btn-green','Prüfen');b.id='check-btn';b.onclick=checkNum;
+    box.append(inp,b,skip(()=>{if(answered)return;answered=true;inp.disabled=true;b.disabled=true;dropSkip();finish(false,q,fmt(q.antwort),true)}));
+  }else{
+    let ord=q.optionen.map((_,i)=>i);
+    for(let t=0;t<6;t++){ord=shuffle(ord);if(ord.length<2||ord.join()!==lastOrd[q.frage])break}
+    lastOrd[q.frage]=ord.join();
+    ord.forEach(i=>{const b=el('button','option-btn',q.optionen[i]);b.dataset.i=i;b.onclick=()=>checkAnswer(i,b);box.appendChild(b)});
+    box.appendChild(skip(()=>{if(answered)return;answered=true;dropSkip();markCorrect(q);finish(false,q,null,true)}));
+  }
+}
+
+function parseNum(s){
+  s=s.replace(/[€\s]/g,'').replace(/[\u2212\u2013]/g,'-');if(!s)return NaN;
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  return Number(s);
+}
+
+function record(q,ok){
+  const K=q.k||q.frage,s=stats[K]||{b:0},dd=daysOf(s).slice();
+  s.b=ok?Math.min(s.b+1,4):0;s.d=Date.now()+(ok?DAYS[s.b]*864e5:0);
+  if(ok){s.r=(s.r||0)+1;const td=todayISO();if(!dd.includes(td))dd.push(td)}
+  s.days=dd.slice(-6);stats[K]=s;save('steuerlingo_stats',stats);
+}
+
+function finish(ok,q,solution,mode){
+  const fb=$('feedback-box');
+  if(!q.rg)record(q,ok);
+  if(ok){
+    const gain=q._r?5:(q.antwort!==undefined?15:10);xp+=gain;if(!q._r)correctCount++;save('steuerlingo_xp',xp);
+    fb.textContent='✅ Richtig! +'+gain+' XP. '+(q.erklaerung||'');fb.className='feedback ok';
+  }else{
+    if(heartsOn&&!mode)hearts=Math.max(0,hearts-1);
+    if(!q._r)queue.push(Object.assign({},q,{_r:1}));
+    const pre=mode==='part'?'🟡 Fast: der Paragraf stimmt, aber der Absatz passt nicht. ':mode?'💡 Kein Problem, jetzt weißt du es. ':'❌ Leider falsch. ';
+    fb.textContent=pre+(solution?'Richtig wäre: '+solution+'. ':'')+(q.erklaerung||'')+(q._r?'':' Die Frage kommt am Ende noch einmal.');fb.className='feedback err';
+  }
+  updateHeader();$('next-btn').classList.remove('hidden');$('next-btn').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+function dropSkip(){const sk=$('skip-btn');if(sk)sk.remove()}
+function markCorrect(q){const rb=[...document.querySelectorAll('#options-box .option-btn')].find(x=>+x.dataset.i===q.richtig);if(rb)rb.classList.add('correct')}
+
+function checkNum(){
+  if(answered)return;const inp=$('num-in');const v=parseNum(inp.value);if(isNaN(v))return;
+  answered=true;inp.disabled=true;$('check-btn').disabled=true;dropSkip();
+  const q=queue[qi];finish(Math.abs(v-q.antwort)<0.015,q,fmt(q.antwort));
+}
+
+function checkAnswer(chosen,btn){
+  if(answered)return;answered=true;dropSkip();
+  const q=queue[qi];
+  if(chosen===q.richtig)btn.classList.add('correct');
+  else{btn.classList.add('wrong');markCorrect(q)}
+  finish(chosen===q.richtig,q,null);
+}
+
+function checkRG(){
+  if(answered)return;const inp=$('rg-in'),v=inp.value.trim();if(!v)return;
+  answered=true;inp.disabled=true;$('check-btn').disabled=true;dropSkip();
+  const q=queue[qi],res=rgCheck(v,q.rg.refs);
+  if(res==='ok')finish(true,q,null);else finish(false,q,q.rg.exp,res==='part'?'part':false);
+}
+
+function nextQuestion(){
+  qi++;
+  if((qi>=queue.length||(heartsOn&&hearts===0))&&overallDone()&&!load('steuerlingo_done',0)){
+    save('steuerlingo_done',1);setProgress(100);
+    return showResult('🏆','Alles zu 100 % gemeistert!',DONE_MSG);
+  }
+  if(heartsOn&&hearts===0)showResult('💔','Keine Herzen mehr','Versuch es gleich noch einmal. Die Fehler kommen in der Wiederholung wieder. Du hast jetzt '+xp+' XP.');
+  else if(qi>=queue.length){setProgress(100);showResult('🎉','Geschafft!',correctCount+' von '+total+' beim ersten Versuch richtig. Du hast jetzt '+xp+' XP.')}
+  else showQuestion();
+}
+
+function showResult(e,t,x){$('result-emoji').textContent=e;$('result-title').textContent=t;$('result-text').textContent=x;showView('result-view')}
+function renumber(){[...$('pairs').children].forEach((d,i)=>d.querySelector('label').textContent='Frage '+(i+1))}
+function addPair(){
+  const d=el('div','pair');d.appendChild(el('label','','Frage'));
+  const f=document.createElement('textarea');f.rows=2;f.className='pf';f.placeholder='Frage';d.appendChild(f);
+  d.appendChild(el('label','','Antwort'));
+  const a=document.createElement('textarea');a.rows=3;a.className='pa';a.placeholder='Antwort';d.appendChild(a);
+  const x=el('button','del-btn','✕ Entfernen');x.onclick=()=>{d.remove();renumber()};d.appendChild(x);
+  $('pairs').appendChild(d);renumber();
+}
+function openAddView(){$('add-error').style.display='none';if(!$('pairs').children.length)addPair();showView('add-view')}
+function showAddError(m){const e=$('add-error');e.textContent=m;e.style.display='block'}
+function cleanJson(r){return r.replace(/^```[a-zA-Z]*\s*/,'').replace(/```\s*$/,'').replace(/[\u201C\u201D\u201E]/g,'"').trim()}
+
+function validate(arr){
+  if(!Array.isArray(arr)||!arr.length)return 'Es wurde keine Liste mit Fragen gefunden.';
+  for(let i=0;i<arr.length;i++){
+    const q=arr[i],nr='Frage '+(i+1)+': ';
+    if(!q||typeof q.frage!=='string'||!q.frage.trim())return nr+'Feld "frage" fehlt.';
+    if(typeof q.antwort==='number'||typeof q.loesung==='string')continue;
+    if(!Array.isArray(q.optionen)||q.optionen.length<2)return nr+'"optionen" braucht mindestens 2 Antworten (oder "antwort" als Zahl für Rechenaufgaben).';
+    if(!Number.isInteger(q.richtig)||q.richtig<0||q.richtig>=q.optionen.length)return nr+'"richtig" muss die Nummer der richtigen Antwort sein (0 = erste).';
+  }
+  return null;
+}
+
+function saveNewLesson(){
+  const title=$('new-title').value.trim();
+  if(!title)return showAddError('Bitte einen Namen für die Lektion eingeben.');
+  const kat=$('new-kat').value;let qs=[];
+  const raw=cleanJson($('new-json').value.trim());
+  if(raw){
+    let p;try{p=JSON.parse(raw)}catch(e){return showAddError('Das JSON ist nicht gültig. Bitte den Block noch einmal sauber als JSON ausgeben lassen.')}
+    const err=validate(p);if(err)return showAddError(err);
+    qs=cleanLessons([{questions:p.map(q=>(typeof q.loesung==='string'&&!q.optionen&&q.antwort===undefined)?Object.assign({},q,{karte:true}):q)}])[0].questions;
+  }else{
+    for(const d of $('pairs').children){
+      const f=d.querySelector('.pf').value.trim(),a=d.querySelector('.pa').value.trim();
+      if(!f&&!a)continue;
+      if(!f||!a)return showAddError('Bei jeder Frage braucht es Frage und Antwort.');
+      qs.push({frage:f,loesung:a,karte:true});
+    }
+    if(!qs.length)return showAddError('Bitte mindestens eine Frage mit Antwort eingeben.');
+  }
+  mine.push({title,kat,questions:qs});save('steuerlingo_lessons',mine);
+  openKat[kat]=true;save('steuerlingo_open',openKat);
+  $('new-title').value='';$('new-json').value='';$('pairs').innerHTML='';goHome();
+}
+
+function deleteLesson(i){if(confirm('Lektion wirklich löschen?')){mine.splice(i,1);save('steuerlingo_lessons',mine);renderHome()}}
+let origin='home',ueKat='UStG';
+function goBack(){if(origin==='ueben')openUeben();else goHome()}
+function goHome(){origin='home';showView('home-view');renderHome()}
+function openUeben(){origin='ueben';renderUeben();showView('ueben-view')}
+function renderUeben(){
+  const root=$('ueben-body');root.innerHTML='';
+  const kats=Object.keys(KAT_LABEL).filter(k=>questionsOf(k).length);
+  if(!kats.includes(ueKat))ueKat=kats[0];
+  const h=el('h2','','🎯 Üben');h.style.margin='0 0 12px';root.appendChild(h);
+  const row=el('div','lvrow');row.style.margin='0 0 14px';
+  kats.forEach(k=>{const b=el('button','lv'+(k===ueKat?' on':''),k==='Eigene Lektionen'?'Eigene':k);b.onclick=()=>{ueKat=k;renderUeben()};row.appendChild(b)});
+  root.appendChild(row);
+  const kat=ueKat,seen=questionsOf(kat).filter(q=>stats[q.frage]).length,due=dueList(kat).length;
+  const mk=(title,meta,fn,off)=>{const c=el('div','card rev'+(off?' off':''));c.appendChild(el('div','lesson-title',title));c.appendChild(el('div','lesson-meta',meta));if(!off)c.onclick=fn;root.appendChild(c)};
+  mk('🔁 Wiederholung',!seen?'Beantworte zuerst Fragen in einem Modul.':due?due+' Fragen fällig, alle Themen gemischt, Fehler zuerst':'Heute nichts fällig. Du kannst trotzdem gemischt üben.',()=>startReview(kat),!seen);
+  if(examPool(kat).some(g=>g.length))mk('📝 Probeklausur','Themen wählen, ohne Rückmeldung, danach Auswertung',()=>openExamSetup(kat));
+  if(kat!=='DV'&&paraItems(kat).some(it=>it.refs.length))mk('🔎 Üben nach Paragraf','Alle Fragen zu einem Paragrafen, auch Rechtsgrundlage nennen',()=>openPara(kat));
+}
+const RANKS=[{n:'Steuer-Starter',e:'🌱',xp:0},{n:'Paragraphen-Profi',e:'📘',xp:250},{n:'Steuer-Ass',e:'🏅',xp:700},{n:'Prüfungs-Champion',e:'🏆',xp:1400}];
+function rankOf(x){let i=0;RANKS.forEach((r,j)=>{if(x>=r.xp)i=j});return i}
+function abar(p,p2){const b=el('div','abar');const mk=(v,c)=>{const f=document.createElement('i');if(c)f.className=c;f.style.width=Math.round(Math.max(0,Math.min(1,v))*100)+'%';return f};if(p2!==undefined&&p2>p)b.appendChild(mk(p2,'lt'));b.appendChild(mk(p));return b}
+function renderAnalyse(){
+  const root=$('analyse-body');root.innerHTML='';
+  const i=rankOf(xp),r=RANKS[i],nx=RANKS[i+1];
+  const c=el('div','card');
+  c.appendChild(el('div','lesson-meta','Gesamt-XP'));
+  c.appendChild(el('div','an-big','⚡ '+xp+' XP'));
+  c.appendChild(el('div','an-rank',r.e+' '+r.n));
+  c.appendChild(abar(nx?(xp-r.xp)/(nx.xp-r.xp):1));
+  c.appendChild(el('div','lesson-meta',nx?'Noch '+(nx.xp-xp)+' XP bis '+nx.e+' '+nx.n:'Höchster Rang erreicht'));
+  root.appendChild(c);
+  const lg=el('div','lesson-meta','Gemeistert heißt: an zwei verschiedenen Tagen richtig beantwortet. Das helle Grün im Balken sind Fragen, die du einmal richtig hattest.');lg.style.margin='-4px 4px 14px';root.appendChild(lg);
+  if(overallDone()){
+    const b=el('div','card');b.style.borderColor='#58cc02';
+    b.appendChild(el('div','an-rank','🏆 100 % geschafft'));
+    b.appendChild(el('div','',DONE_MSG));
+    root.appendChild(b);
+  }
+  Object.keys(KAT_LABEL).forEach(kat=>{
+    const mods=BUILTIN.filter(l=>l.kat===kat).concat(mine.filter(l=>(l.kat||'Eigene Lektionen')===kat));
+    if(!mods.length)return;
+    const tot=mods.reduce((a,l)=>a+l.questions.length,0),dn=mods.reduce((a,l)=>a+l.questions.filter(ever).length,0);
+    const card=el('div','card'),gh=el('div','an-gh');
+    gh.appendChild(el('span','',KAT_LABEL[kat]));gh.appendChild(el('span','',dn+' / '+tot+' gemeistert'));
+    card.appendChild(gh);
+    mods.forEach(l=>{
+      const n=l.questions.length,d=l.questions.filter(ever).length,st=l.questions.filter(started).length,row=el('div','an-row'),top=el('div','top');
+      top.appendChild(el('span','',l.title));top.appendChild(el('span','',d+' / '+n+' gemeistert'+(st>d?' · '+(st-d)+' angefangen':'')));
+      row.appendChild(top);row.appendChild(abar(n?d/n:0,n?st/n:0));card.appendChild(row);
+    });
+    root.appendChild(card);
+  });
+  const sc=el('div','card');sc.appendChild(el('div','an-gh','⚙️ Einstellungen'));
+  const sr=el('div','an-row'),stp=el('div','top');stp.style.alignItems='center';
+  stp.appendChild(el('span','','Herzen (Runde endet nach 3 Fehlern)'));
+  const tb=el('button','btn '+(heartsOn?'btn-green':'btn-gray'),heartsOn?'An':'Aus');tb.style.cssText='width:70px;padding:8px;margin:0;font-size:13px';
+  tb.onclick=()=>{heartsOn=!heartsOn;save('steuerlingo_hearts',heartsOn);hearts=3;updateHeader();renderAnalyse()};
+  stp.appendChild(tb);sr.appendChild(stp);sc.appendChild(sr);root.appendChild(sc);
+  root.appendChild(backupCard());
+  const rb=el('button','resetbtn','Fortschritt zurücksetzen');rb.onclick=resetProgress;root.appendChild(rb);
+}
+/* ---------- Paragrafen erkennen ---------- */
+const LAWS='UStG|EStG|AO|BGB|BUrlG|JArbSchG|BBiG|GG|UStAE|HGB|UStDV|EStDV|StPO';
+const LAWMAP={};LAWS.split('|').forEach(x=>{LAWMAP[x.toLowerCase()]=x});
+const ROM={i:1,ii:2,iii:3,iv:4,v:5,vi:6,vii:7,viii:8,ix:9,x:10,xi:11,xii:12};
+function parseRefs(t,def){
+  const out=[],re=/§§?\s*(\d+[a-z]?)((?:\s*(?:,|und|bis)\s*\d+[a-z]?)*)/gi;let m;
+  while((m=re.exec(t))){
+    const after=t.slice(m.index+m[0].length),am=/^\s*Abs\.\s*(\d+)/i.exec(after),stop=after.search(/§/),seg=stop<0?after:after.slice(0,stop);
+    const lm=new RegExp('\\b('+LAWS+')\\b').exec(seg);
+    [m[1]].concat(m[2].match(/\d+[a-z]?/gi)||[]).forEach(n=>out.push({n:n.toLowerCase(),abs:(am&&n===m[1])?am[1]:'',law:lm?lm[1]:''}));
+  }
+  let nx=def||'';
+  for(let i=out.length-1;i>=0;i--){if(out[i].law)nx=out[i].law;else out[i].law=nx}
+  return out;
+}
+function parseUser(str){
+  const s=String(str).toLowerCase().replace(/[.;]/g,' '),groups=s.includes('§')?s.split('§').slice(1):[s],out=[];
+  groups.forEach(g=>{
+    const nm=/(\d+[a-z]?)(?![a-z0-9])/.exec(g);if(!nm)return;
+    const rest=g.slice(nm.index+nm[0].length);let abs='';
+    let am=/abs\s*(\d+|[ivx]{1,4})\b/.exec(rest)||/\(\s*(\d+|[ivx]{1,4})\s*\)/.exec(rest)||/^\s*([ivx]{1,4})\b/.exec(rest);
+    if(am)abs=ROM[am[1]]?String(ROM[am[1]]):am[1];
+    const lm=new RegExp('\\b('+LAWS.toLowerCase()+')\\b').exec(g);
+    out.push({n:nm[1],abs:abs,law:lm?LAWMAP[lm[1]]:''});
+  });
+  return out;
+}
+function rgCheck(inp,refs){
+  const U=parseUser(inp);let part=false;
+  for(const u of U)for(const e of refs){
+    if(u.n!==e.n)continue;
+    if(u.law&&e.law&&u.law!==e.law)continue;
+    if(!e.abs||u.abs===e.abs)return 'ok';
+    part=true;
+  }
+  return part?'part':'no';
+}
+function rgSentence(et){
+  if(!/^Rechtsgrundlage:/.test(et))return null;
+  const body=et.slice(15).trim(),m=/(?:\b(?:UStG|EStG|AO|BGB|BUrlG|JArbSchG|BBiG|GG|UStAE|HGB)|\))\.\s+(?=[A-ZÄÖÜ{])/.exec(body);
+  return (m?body.slice(0,m.index+m[0].indexOf('.')):body.replace(/\.\s*$/,'')).trim();
+}
+function materialize(q){
+  const c=Object.assign({},q);
+  if(c.p){const k0=c.k||c.frage,inst=instance(c);if(inst){c.k=k0;c.frage=inst.frage;c.antwort=inst.antwort;c.erklaerung=inst.erklaerung}}
+  return c;
+}
+
+/* ---------- Üben nach Paragraf ---------- */
+let paraKat='UStG';
+function paraItems(kat){
+  const out=[];
+  (kat==='Alle'?Object.keys(KAT_LABEL):[kat]).forEach(k=>{
+    BUILTIN.filter(l=>l.kat===k).concat(mine.filter(l=>(l.kat||'Eigene Lektionen')===k)).forEach(l=>l.questions.forEach(q=>{
+      out.push({q:q,k:k,refs:parseRefs((q.ft||q.frage)+' '+(q.et||q.erklaerung||''),k==='UStG'?'UStG':k==='EStG'?'EStG':'')});
+    }));
+  });
+  return out;
+}
+function paraChips(kat){
+  const cnt={};
+  paraItems(kat).forEach(it=>{const seen={};it.refs.forEach(r=>{const key=r.n+'|'+r.law;if(seen[key])return;seen[key]=1;cnt[key]=(cnt[key]||0)+1})});
+  return Object.keys(cnt).map(k=>{const a=k.split('|');return {n:a[0],law:a[1],c:cnt[k]}}).sort((a,b)=>a.law.localeCompare(b.law)||parseInt(a.n)-parseInt(b.n)||a.n.localeCompare(b.n));
+}
+function openPara(kat){paraKat=kat||paraKat;$('para-title').textContent='🔎 Üben nach Paragraf '+(paraKat==='Eigene Lektionen'?'Eigene':paraKat);$('para-q').value='';renderPara();showView('para-view')}
+function renderPara(){
+  const cl=$('para-chips');cl.innerHTML='';
+  paraChips(paraKat).forEach(x=>{const lab='§ '+x.n+(x.law?' '+x.law:'');const b=el('button','chip',lab+' · '+x.c);b.onclick=()=>{$('para-q').value=lab;paraSearch()};cl.appendChild(b)});
+  paraSearch();
+}
+function paraSearch(){
+  const res=$('para-res');res.innerHTML='';const v=$('para-q').value.trim();
+  const rg=el('button','btn btn-gray','📖 Rechtsgrundlage nennen (10 Fragen)');rg.style.marginTop='12px';rg.onclick=()=>startRG(paraKat);
+  if(!v){res.appendChild(rg);return}
+  const u=parseUser(v)[0];
+  if(!u){const m=el('div','lesson-meta','Bitte einen Paragrafen eingeben, zum Beispiel § 11 oder § 3 Abs. 9.');m.style.marginTop='10px';res.appendChild(m);res.appendChild(rg);return}
+  const hit=paraItems(paraKat).filter(it=>it.refs.some(r=>r.n===u.n&&(!u.law||!r.law||r.law===u.law)&&(!u.abs||r.abs===u.abs)));
+  const lab='§ '+u.n+(u.abs?' Abs. '+u.abs:'')+(u.law?' '+u.law:'');
+  const m=el('div','an-rank',hit.length+(hit.length===1?' Frage':' Fragen')+' zu '+lab);m.style.marginTop='12px';res.appendChild(m);
+  if(hit.length){
+    const b=el('button','btn btn-green','Üben'+(hit.length>30?' (30 von '+hit.length+')':' ('+hit.length+')'));
+    b.onclick=()=>startSession('🔎 '+lab,shuffle(hit.map(x=>x.q)).slice(0,30));res.appendChild(b);
+  }else res.appendChild(el('div','lesson-meta','Keine Fragen gefunden. Tipp: Gib nur die Nummer ein, zum Beispiel 11.'));
+  rg.style.marginTop='10px';res.appendChild(rg);
+}
+function startRG(kat){
+  const pool=[];
+  paraItems(kat).forEach(it=>{
+    const q=it.q;if(q.karte)return;
+    const c=materialize(q),sen=rgSentence(c.erklaerung||'');if(!sen)return;
+    const refs=parseRefs(sen,it.k==='UStG'?'UStG':it.k==='EStG'?'EStG':'');if(!refs.length)return;
+    let disp=c.frage;
+    if(c.antwort===undefined){
+      if(!c.optionen||c.richtig===undefined)return;
+      disp+='\n\nRichtige Antwort: '+String(c.optionen[c.richtig]).replace(/\s*\([^)]*§[^)]*\)/g,'');
+    }
+    if(disp.includes('§'))return;
+    pool.push({frage:disp+'\n\nNennen Sie die Rechtsgrundlage (§, Absatz, Gesetz).',rg:{exp:sen,refs:refs},erklaerung:c.erklaerung,k:'RG|'+(q.k||q.frage)});
+  });
+  if(!pool.length){alert('Für diese Auswahl gibt es keine passenden Fragen.');return}
+  startSession('📖 Rechtsgrundlage '+(kat==='Alle'?'':kat),shuffle(pool).slice(0,10));
+}
+
+/* ---------- Probeklausur ---------- */
+let ex=null,examKat='',examOn=[],examN=10;
+let examSel=load('steuerlingo_examsel',{});if(!examSel||typeof examSel!=='object'||Array.isArray(examSel))examSel={};
+function examMods(kat){return BUILTIN.filter(l=>l.kat===kat).concat(mine.filter(l=>(l.kat||'Eigene Lektionen')===kat)).map(l=>({title:l.title,qs:l.questions.filter(q=>!q.karte)})).filter(m=>m.qs.length)}
+function examPool(kat){return examMods(kat).map(m=>m.qs)}
+function saveExamSel(){const mods=examMods(examKat);examSel[examKat]=mods.filter((m,i)=>examOn[i]).map(m=>m.title);save('steuerlingo_examsel',examSel)}
+function openExamSetup(kat){
+  examKat=kat;const mods=examMods(kat),sv=examSel[kat];
+  examOn=mods.map(m=>!Array.isArray(sv)||sv.includes(m.title));
+  if(!examOn.some(Boolean))examOn=mods.map(()=>true);
+  const n=parseInt(load('steuerlingo_examn',10),10);examN=[10,15,20].includes(n)?n:10;
+  $('exam-title').textContent='📝 Probeklausur '+(kat==='Eigene Lektionen'?'Eigene':kat);
+  $('exam-info').textContent='Wähle die Themen, die in deiner Klausur drankommen. Während der Prüfung gibt es keine Rückmeldung, danach folgt die Auswertung mit den Rechtsgrundlagen.';
+  renderExamSetup();showView('exam-setup');
+}
+function renderExamSetup(){
+  const mods=examMods(examKat),nb=$('exam-nbox');nb.innerHTML='';
+  [10,15,20].forEach(n=>{const b=el('button','lv'+(n===examN?' on':''),n+' Fragen');b.onclick=()=>{examN=n;save('steuerlingo_examn',n);renderExamSetup()};nb.appendChild(b)});
+  const box=$('exam-topics');box.innerHTML='';
+  const hd=el('div','');hd.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px';
+  hd.appendChild(el('label','','Themen'));
+  const ab=el('span','');
+  const mkb=(t,v)=>{const b=el('button','chip',t);b.style.marginLeft='6px';b.onclick=()=>{examOn=mods.map(()=>v);saveExamSel();renderExamSetup()};return b};
+  ab.append(mkb('Alle',true),mkb('Keine',false));hd.appendChild(ab);box.appendChild(hd);
+  mods.forEach((m,i)=>{
+    const lb=el('label','exrow'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!!examOn[i];
+    cb.onchange=()=>{examOn[i]=cb.checked;saveExamSel();renderExamSetup()};
+    const sp=el('span','',m.title);sp.style.flex='1';
+    const ct=el('span','',String(m.qs.length));ct.style.color='var(--mut)';
+    lb.append(cb,sp,ct);box.appendChild(lb);
+  });
+  const tot=mods.reduce((a,m,i)=>a+(examOn[i]?m.qs.length:0),0),real=Math.min(examN,tot),w=$('exam-warn');
+  $('exam-sum').textContent=tot+' Fragen in der Auswahl, '+real+' werden gezogen';
+  if(tot===0){w.textContent='Wähle mindestens ein Thema.';w.style.display='block'}
+  else if(tot<examN){w.textContent='Nur '+tot+' Fragen verfügbar, die Probeklausur wird kürzer.';w.style.display='block'}
+  else w.style.display='none';
+}
+function allocate(sizes,n){
+  const tot=sizes.reduce((a,b)=>a+b,0),q=sizes.map(x=>n*x/tot),fl=q.map(Math.floor);
+  const rem=n-fl.reduce((a,b)=>a+b,0),ord=q.map((v,i)=>({i:i,f:v-fl[i]+Math.random()*0.01})).sort((a,b)=>b.f-a.f);
+  for(let k=0;k<rem;k++)fl[ord[k].i]++;
+  return fl;
+}
+function startExam(){
+  const mods=examMods(examKat).filter((m,i)=>examOn[i]),tot=mods.reduce((a,m)=>a+m.qs.length,0);
+  if(!tot)return renderExamSetup();
+  const n=Math.min(examN,tot),al=allocate(mods.map(m=>m.qs.length),n),picked=[];
+  mods.forEach((m,i)=>shuffle(m.qs).slice(0,al[i]).forEach(x=>picked.push(x)));
+  const mins=parseInt($('exam-t').value,10)||0;
+  ex={kat:examKat,items:shuffle(picked).map(q=>{const c=materialize(q);c.src=q;return c}),i:0,res:[],end:mins?Date.now()+mins*60000:0,t:null,sel:null};
+  if(mins){ex.t=setInterval(tickExam,1000);tickExam()}else $('exam-time').textContent='';
+  showView('exam-view');showExamQ();
+}
+function tickExam(){
+  if(!ex||!ex.end)return;
+  const left=Math.max(0,Math.round((ex.end-Date.now())/1000));
+  $('exam-time').textContent='⏱ '+String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+  if(left<=0)finishExam(true);
+}
+function showExamQ(){
+  const it=ex.items[ex.i];ex.sel=null;$('exam-msg').style.display='none';
+  $('exam-count').textContent='Frage '+(ex.i+1)+' von '+ex.items.length;
+  $('exam-q').textContent=it.frage;
+  const box=$('exam-box');box.innerHTML='';
+  if(it.antwort!==undefined){
+    const inp=document.createElement('input');inp.type='text';inp.id='exam-num';if(it.antwort>=0)inp.setAttribute('inputmode','decimal');inp.placeholder='Antwort eingeben';inp.autocomplete='off';box.appendChild(inp);
+  }else{
+    shuffle(it.optionen.map((_,i)=>i)).forEach(i=>{const b=el('button','option-btn',it.optionen[i]);b.dataset.i=i;b.onclick=()=>{ex.sel=i;box.querySelectorAll('.option-btn').forEach(x=>x.classList.toggle('sel',x===b))};box.appendChild(b)});
+  }
+}
+function examMsg(t){const m=$('exam-msg');m.textContent=t;m.style.display='block'}
+function submitExam(skip){
+  if(!ex)return;const it=ex.items[ex.i];let ok=false,given='';
+  if(!skip){
+    if(it.antwort!==undefined){const v=parseNum($('exam-num').value);if(isNaN(v))return examMsg('Bitte eine Zahl eingeben oder überspringen.');given=fmt(v);ok=Math.abs(v-it.antwort)<0.015}
+    else{if(ex.sel===null)return examMsg('Bitte eine Antwort wählen oder überspringen.');given=it.optionen[ex.sel];ok=ex.sel===it.richtig}
+  }
+  ex.res.push({it:it,ok:ok,skip:!!skip,given:given});
+  record(it,ok);
+  if(ok){xp+=it.antwort!==undefined?15:10;save('steuerlingo_xp',xp)}
+  ex.i++;updateHeader();
+  if(ex.i>=ex.items.length)finishExam(false);else showExamQ();
+}
+function finishExam(timeUp){
+  if(!ex)return;if(ex.t){clearInterval(ex.t);ex.t=null}
+  while(ex.i<ex.items.length){const it=ex.items[ex.i];ex.res.push({it:it,ok:false,skip:true,given:''});record(it,false);ex.i++}
+  const r=ex.res,right=r.filter(x=>x.ok).length,tot=r.length,pct=Math.round(right/tot*100);
+  const root=$('exam-res-body');root.innerHTML='';
+  const c=el('div','card');
+  c.appendChild(el('div','lesson-meta',(timeUp?'Zeit abgelaufen. ':'')+'Probeklausur '+ex.kat));
+  c.appendChild(el('div','an-big',right+' von '+tot+' richtig'));
+  c.appendChild(el('div','an-rank',pct+' %'));
+  c.appendChild(abar(pct/100));
+  c.appendChild(el('div','lesson-meta',pct>=90?'Sehr stark.':pct>=75?'Gut, mit ein paar Lücken.':pct>=50?'Solide Basis, die Fehler unten lohnen sich.':'Noch viel Luft nach oben. Die Auswertung zeigt dir, wo du ansetzt.'));
+  root.appendChild(c);
+  r.forEach((x,i)=>{
+    const d=document.createElement('details');d.className='card exres';if(!x.ok)d.open=true;
+    const sm=document.createElement('summary');const f=x.it.frage.replace(/\s+/g,' ');
+    sm.textContent=(x.ok?'✅ ':x.skip?'⏭️ ':'❌ ')+(i+1)+'. '+f.slice(0,90)+(f.length>90?'…':'');d.appendChild(sm);
+    d.appendChild(el('p','','Frage: '+x.it.frage));
+    d.appendChild(el('p','','Deine Antwort: '+(x.skip?'keine Antwort':x.given)));
+    d.appendChild(el('p','','Richtig: '+(x.it.antwort!==undefined?fmt(x.it.antwort):x.it.optionen[x.it.richtig])));
+    if(x.it.erklaerung)d.appendChild(el('p','',x.it.erklaerung));
+    root.appendChild(d);
+  });
+  const wr=r.filter(x=>!x.ok).map(x=>x.it.src);
+  if(wr.length){const b=el('button','btn btn-green','Falsche Fragen üben ('+wr.length+')');b.onclick=()=>startSession('Fehler aus der Probeklausur',wr);root.appendChild(b)}
+  const bk=el('button','btn btn-gray','Zurück');bk.onclick=goBack;root.appendChild(bk);
+  ex=null;showView('exam-result');
+}
+function abortExam(){
+  if(!confirm('Probeklausur wirklich abbrechen? Die Auswertung geht verloren.'))return;
+  if(ex&&ex.t)clearInterval(ex.t);ex=null;goBack();
+}
+
+function makeBackup(){
+  const data={xp:xp,stats:stats,lessons:mine,dates:dates,open:openKat,hearts:heartsOn,examsel:examSel};
+  try{const t=localStorage.getItem('steuerlingo_theme');if(t==='dark'||t==='light')data.theme=t}catch(e){}
+  return JSON.stringify({app:'SteuerLingo',v:1,created:new Date().toISOString(),data:data});
+}
+function bkMsg(t,bad){const m=$('bk-msg');if(!m)return;m.textContent=t;m.style.color=bad?'var(--errfb)':'var(--oktx)'}
+function downloadBackup(){
+  try{
+    const blob=new Blob([makeBackup()],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='steuerlingo-sicherung-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    bkMsg('Datei wird gespeichert. Falls nichts passiert, nimm stattdessen Kopieren.');
+  }catch(e){bkMsg('Speichern als Datei geht hier nicht. Nimm Kopieren.',true)}
+}
+function copyBackup(ta){
+  if(!ta.value)ta.value=makeBackup();
+  ta.focus();ta.select();let ok=false;
+  try{ok=document.execCommand('copy')}catch(e){}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(()=>bkMsg('Kopiert. Füge den Code zum Beispiel in Notizen ein.'),()=>bkMsg(ok?'Kopiert.':'Kopieren geht hier nicht. Markiere den Text und kopiere ihn von Hand.',!ok));
+  }else bkMsg(ok?'Kopiert. Füge den Code zum Beispiel in Notizen ein.':'Kopieren geht hier nicht. Markiere den Text und kopiere ihn von Hand.',!ok);
+}
+function restoreBackup(raw){
+  raw=(raw||'').trim();if(!raw)return bkMsg('Füge zuerst den Sicherungscode ein oder lade eine Datei.',true);
+  let o;try{o=JSON.parse(cleanJson(raw))}catch(e){return bkMsg('Das ist keine gültige Sicherung.',true)}
+  if(!o||o.app!=='SteuerLingo'||!o.data||typeof o.data!=='object')return bkMsg('Das ist keine SteuerLingo-Sicherung.',true);
+  const d=o.data,isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+  if(typeof d.xp!=='number'||!isObj(d.stats))return bkMsg('Die Sicherung ist unvollständig.',true);
+  if(d.lessons!==undefined&&(!Array.isArray(d.lessons)||d.lessons.some(l=>!l||typeof l.title!=='string'||!Array.isArray(l.questions))))return bkMsg('Die eigenen Lektionen in der Sicherung sind fehlerhaft.',true);
+  if(!confirm('Aktuellen Stand durch die Sicherung ersetzen? XP, Fortschritt, eigene Lektionen und Klausurdaten auf diesem Gerät werden überschrieben.'))return;
+  xp=Math.max(0,Math.round(d.xp));stats=d.stats;
+  mine=Array.isArray(d.lessons)?cleanLessons(d.lessons):[];
+  dates=isObj(d.dates)?d.dates:{};
+  openKat=isObj(d.open)?d.open:{UStG:true};
+  save('steuerlingo_xp',xp);save('steuerlingo_stats',stats);save('steuerlingo_lessons',mine);save('steuerlingo_dates',dates);save('steuerlingo_open',openKat);
+  if(d.theme==='dark'||d.theme==='light'){document.documentElement.setAttribute('data-theme',d.theme);try{localStorage.setItem('steuerlingo_theme',d.theme)}catch(e){}}
+  if(overallDone())save('steuerlingo_done',1);else{try{localStorage.removeItem('steuerlingo_done')}catch(e){}}
+  if(typeof d.hearts==='boolean'){heartsOn=d.hearts;save('steuerlingo_hearts',heartsOn)}
+  if(isObj(d.examsel)){examSel=d.examsel;save('steuerlingo_examsel',examSel)}
+  updateHeader();applyThemeUI();renderAnalyse();bkMsg('Sicherung wiederhergestellt.');
+}
+function backupCard(){
+  const c=el('div','card');
+  c.appendChild(el('div','an-gh','💾 Sicherung'));
+  c.appendChild(el('div','lesson-meta','Sichert XP, Fortschritt, eigene Lektionen und Klausurdaten. So nimmst du deinen Stand auf ein neues Handy mit.'));
+  const mk=(t,f,green)=>{const b=el('button',green?'btn btn-green':'btn btn-gray',t);b.style.margin='0';b.style.padding='12px 6px';b.style.fontSize='13px';b.onclick=f;return b};
+  const row=()=>{const r=el('div','lvrow');r.style.margin='12px 0';return r};
+  const ta=document.createElement('textarea');ta.id='bk-text';ta.rows=4;ta.style.fontSize='13px';ta.style.margin='0';
+  ta.placeholder='Hier erscheint der Sicherungscode. Zum Wiederherstellen fügst du ihn hier ein.';
+  const fi=document.createElement('input');fi.type='file';fi.accept='.json,application/json,text/plain';fi.style.display='none';
+  fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ta.value=String(r.result);bkMsg('Datei geladen. Tippe jetzt auf Wiederherstellen.')};r.onerror=()=>bkMsg('Die Datei konnte nicht gelesen werden.',true);r.readAsText(f)};
+  const r1=row();r1.append(mk('Erstellen',()=>{ta.value=makeBackup();bkMsg('Sicherung erstellt. Jetzt kopieren oder als Datei speichern.')},true),mk('Kopieren',()=>copyBackup(ta)),mk('Als Datei',downloadBackup));
+  const r2=row();r2.append(mk('Datei laden',()=>fi.click()),mk('Wiederherstellen',()=>restoreBackup(ta.value)));
+  const msg=el('div','lesson-meta');msg.id='bk-msg';
+  c.append(r1,ta,r2,fi,msg);
+  return c;
+}
+const DONE_MSG='Herzlichen Glückwunsch, du kannst jetzt legal Steuerhinterziehen 😂';
+function overallDone(){
+  const all=BUILTIN.concat(mine).flatMap(l=>l.questions);
+  return all.length>0&&all.every(ever);
+}
+function openAnalyse(){renderAnalyse();showView('analyse-view')}
+function resetProgress(){
+  if(!confirm('Wirklich den gesamten Fortschritt zurücksetzen? XP, Rang und der Stand aller Fragen (auch für die Wiederholung) werden gelöscht. Deine eigenen Lektionen und Klausurdaten bleiben erhalten.'))return;
+  xp=0;stats={};
+  try{localStorage.removeItem('steuerlingo_xp');localStorage.removeItem('steuerlingo_stats');localStorage.removeItem('steuerlingo_done')}catch(e){}
+  updateHeader();renderAnalyse();
+}
+function effectiveDark(){
+  const t=document.documentElement.getAttribute('data-theme');
+  return t?t==='dark':!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function applyThemeUI(){
+  const dark=effectiveDark(),b=$('theme-btn');
+  b.textContent=dark?'☀️':'🌙';b.title=dark?'Zum hellen Modus wechseln':'Zum dunklen Modus wechseln';
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.removeAttribute('media');m.setAttribute('content',dark?'#131f24':'#ffffff')});
+}
+function toggleTheme(){
+  const next=effectiveDark()?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('steuerlingo_theme',next)}catch(e){}
+  applyThemeUI();
+}
+if(window.matchMedia){
+  const mq=window.matchMedia('(prefers-color-scheme: dark)'),on=()=>{if(!document.documentElement.getAttribute('data-theme'))applyThemeUI()};
+  if(mq.addEventListener)mq.addEventListener('change',on);else if(mq.addListener)mq.addListener(on);
+}
+applyThemeUI();
+renderHome();
+</script>
+</body>
+</html>
